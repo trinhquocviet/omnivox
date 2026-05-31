@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: winter --default;
+}
+
+:root {
+  --radius-box: 1rem;
+  --radius-field: 1.9rem;
+}
+
+/* OmniVox Custom Base Styles */
+@layer base {
+  body {
+    @apply antialiased min-h-screen bg-base-100 text-base-content;
+  }
+}
