@@ -15,7 +15,7 @@
 - **daisyUI v5** + **Tailwind CSS v4** for styling
 - **SQLite** via `sqlx` — no other databases
 - **Poem** + `poem-openapi` for the HTTP API layer
-- **any-tts** crate for TTS inference (OmniVoice as primary engine)
+- **omnivoice-rs** crate for TTS inference (OmniVoice as primary engine)
 - **pnpm** for package management — no npm, no yarn, no bun
 
 ### LIMITED USE (allowed but constrained)

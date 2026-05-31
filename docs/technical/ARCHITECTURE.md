@@ -24,7 +24,7 @@ OmniVox is a **Tauri 2.0** desktop application. The Tauri shell manages the nati
 │                               │  ├── story           │   │
 │                               │  └── model           │   │
 │                               │                      │   │
-│                               │  any-tts (Candle ML) │   │
+│                               │  omnivoice-rs        │   │
 │                               │  SQLite (sqlx)       │   │
 │                               │  Audio I/O (cpal)    │   │
 │                               └──────────────────────┘   │
@@ -229,17 +229,17 @@ GET    /api/v1/models/events         # SSE for download progress
 
 ---
 
-## 4. TTS Integration (any-tts / OmniVoice)
+## 4. TTS Integration (omnivoice-rs / OmniVoice)
 
 ### Voice Generation Pipeline
 
 ```rust
 // services/voice_service.rs
-use any_tts::{load_model, ModelType, TtsRequest};
+use omnivoice_infer::{OmniVoiceModel, TtsRequest};
 
 pub async fn generate(job: &GenerationJob, db: &Pool) -> Result<PathBuf> {
     // 1. Load (or reuse cached) model
-    let model = model_cache::get_or_load(ModelType::OmniVoice, &job.model_path).await?;
+    let model = model_cache::get_or_load::<OmniVoiceModel>(&job.model_path).await?;
 
     // 2. Build request
     let req = TtsRequest {
@@ -424,6 +424,6 @@ Clip 1 WAV + gap_ms silence
 ## 9. Performance Notes
 
 - **Model Loading**: OmniVoice model weights are loaded once and cached in an `Arc<Mutex<ModelCache>>` to avoid re-loading per generation
-- **Candle Backend**: `any-tts` will use CUDA (NVIDIA), Metal (Apple Silicon), or CPU automatically — surfaced as a status in the Model Manager
+- **Candle Backend**: `omnivoice-rs` will use CUDA (NVIDIA), Metal (Apple Silicon), or CPU automatically — surfaced as a status in the Model Manager
 - **Generation Queue**: Bounded concurrency prevents OOM from too many parallel inference tasks
 - **SQLite WAL Mode**: Enabled for concurrent read performance while a generation job writes its result

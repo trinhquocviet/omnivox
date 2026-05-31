@@ -167,6 +167,19 @@ export default function ProfileCard(props: any) { ... }
 | Files (components) | `PascalCase.tsx` | `ProfileCard.tsx` |
 | Files (hooks/utils) | `camelCase.ts` | `useAudioPlayer.ts` |
 
+### Conditional Rendering & Styling
+
+- **Conditional Classes**: Prioritize using the `clsx` library for handling conditional CSS class names. Do not use complex template literals or manual string concatenation for dynamic classes.
+- **Ternary Operator Formatting**: Limit the use of conditional ternary operators to short, highly readable logic. Format them in one of two ways:
+  - **Single-line:** `const classes = condition === "true" ? "active bg-white text-red" : "bg-gray text-white";`
+  - **Three-line:**
+    ```ts
+    const classes = condition === "true"
+      ? "active bg-white text-red"
+      : "bg-gray text-white";
+    ```
+- **JSX/HTML Conditional Extraction**: If the HTML/JSX inside a condition exceeds **6 lines**, you must not inline it. Extract the markup for each branch into separate helper functions (e.g., `renderActiveState()` and `renderInactiveState()`). Use a simple ternary operator in the main component's return statement to execute these functions: `return condition ? renderActiveState() : renderInactiveState();`.
+
 ### Data Fetching
 
 Use **TanStack Query** for all server state. No direct `fetch` calls in components.

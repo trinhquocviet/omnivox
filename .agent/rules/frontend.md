@@ -37,3 +37,18 @@ glob: "**/*.{js,jsx,ts,tsx,css,scss,html,vue,svelte,dart,swift,kt,xml}"
 
 1. **Atomic Design**: Component nhỏ, tái sử dụng cao (`<Button />`, `<INPUT />`).
 2. **State**: Server State (TanStack Query) !== Client State (Zustand/Context). Tách biệt rõ ràng.
+
+---
+
+## 💅 5. CODING STYLE & RENDERING
+
+1. **Conditional Classes**: BẮT BUỘC dùng thư viện `clsx` để xử lý class CSS động. Tuyệt đối không dùng template literals phức tạp hay nối chuỗi thủ công.
+2. **Ternary Operator**: Giới hạn toán tử 3 ngôi cho logic ngắn gọn. Chỉ dùng 1 trong 2 format:
+   - **Single-line**: `const classes = condition === "true" ? "active" : "inactive";`
+   - **Three-line**:
+     ```ts
+     const classes = condition === "true"
+       ? "active bg-white"
+       : "bg-gray";
+     ```
+3. **JSX Extraction**: Nếu HTML/JSX bên trong một điều kiện dài hơn **6 dòng**, KHÔNG được viết inline. Phải tách ra thành các helper functions riêng biệt (ví dụ: `renderActiveState()`) và gọi hàm đó trong main return.

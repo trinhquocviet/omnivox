@@ -298,4 +298,4 @@ OmniVoice supports 600+ languages. The UI will expose the following curated list
 
 `auto`, `en` (English), `zh` (Chinese), `ja` (Japanese), `ko` (Korean), `de` (German), `fr` (French), `es` (Spanish), `pt` (Portuguese), `ru` (Russian), `it` (Italian), `vi` (Vietnamese), `th` (Thai), `ar` (Arabic), `hi` (Hindi), `id` (Indonesian), `ms` (Malay), `nl` (Dutch), `pl` (Polish), `tr` (Turkish)
 
-The full OmniVoice language list will be loaded dynamically from the `any-tts` crate metadata.
+The full OmniVoice language list will be loaded dynamically from the `omnivoice-rs` crate metadata.

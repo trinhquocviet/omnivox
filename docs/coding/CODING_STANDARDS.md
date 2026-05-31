@@ -300,7 +300,7 @@ docs/add-api-spec
 ```
 feat: add audio recording to voice profile form
 fix: prevent duplicate generation submissions
-chore: upgrade any-tts to 0.2.0
+chore: upgrade omnivox to 0.2.0
 docs: update architecture diagram
 refactor: extract audio player to separate hook
 test: add profile service unit tests
@@ -338,7 +338,7 @@ mod tests {
 ```
 
 - Use `sqlx::test` attribute for database tests (handles test isolation)
-- Mock `any-tts` engine calls in service tests using a trait object
+- Mock `omnivoice-rs` engine calls in service tests using a trait object
 
 ### React Tests
 - Use **Vitest** + **@testing-library/react**

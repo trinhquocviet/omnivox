@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="src/assets/omnivox-logo.webp" alt="OmniVox" width="200" height="200" />
+</p>
+
+---
+
 # OmniVox
 
-> A local-first, multilingual AI voice cloning and synthesis desktop application powered by OmniVoice — built with Tauri 2.0, Rust, and React.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+A local-first, multilingual AI voice cloning and synthesis desktop application powered by OmniVoice — built with Tauri 2.0, Rust, and React.
 
 ---
 
@@ -8,8 +16,9 @@
 
 OmniVox is a desktop application inspired by [jamiepine/voicebox](https://github.com/jamiepine/voicebox), purpose-built to provide a first-class experience for [OmniVoice](https://github.com/k2-fsa/OmniVoice) — a state-of-the-art multilingual zero-shot TTS model supporting 600+ languages. The app keeps all voice data, models, and generated audio entirely on your machine (local-first, privacy-focused), while offering a clean, intuitive UI for cloning voices, generating speech, organizing stories, and managing model downloads.
 
-**Primary engine:** OmniVoice (via [any-tts](https://github.com/TM9657/any-tts) / [omnivoice-rs](https://github.com/k2-fsa/OmniVoice/blob/master/docs/community-projects.md))  
-**Future engines:** Additional TTS/STT engines supported by any-tts (Kokoro, Qwen3-TTS, VibeVoice, Voxtral, etc.)
+**Primary engine:** OmniVoice (via [omnivoice-rs](https://github.com/k2-fsa/OmniVoice/tree/master/omnivoice-rs))  
+> **Note:** We must use `omnivoice-rs` over `any-tts` for OmniVoice models because `any-tts` does not currently support voice cloning.
+**Future engines:** Additional TTS/STT engines supported by `any-tts` or other libraries (Kokoro, Qwen3-TTS, VibeVoice, Voxtral, etc.)
 
 ---
 
@@ -49,7 +58,7 @@ OmniVox is a desktop application inspired by [jamiepine/voicebox](https://github
 |---|---|
 | Desktop Shell | Tauri 2.0 (latest) |
 | Rust Backend | Poem web framework + poem-openapi |
-| TTS/STT Engine | any-tts crate (OmniVoice via Candle) |
+| TTS/STT Engine | `omnivoice-rs` (OmniVoice via Candle) |
 | Frontend | React 19, TypeScript, Vike (SSG/SPA) |
 | CSS | Tailwind CSS v4 + daisyUI v5 |
 | Database | SQLite via `rusqlite` / `sqlx` |
@@ -81,7 +90,7 @@ OmniVox is a desktop application inspired by [jamiepine/voicebox](https://github
 │  └───────────────────┘  │  └───────┬────────┘  ││
 │                          │          │           ││
 │                          │  ┌───────▼────────┐  ││
-│                          │  │  any-tts Crate │  ││
+│                          │  │ omnivoice-rs   │  ││
 │                          │  │  (OmniVoice,   │  ││
 │                          │  │   Candle ML)   │  ││
 │                          │  └───────┬────────┘  ││
@@ -120,7 +129,7 @@ omnivox/
 │       │   └── models.rs
 │       ├── services/             # Business logic
 │       │   ├── mod.rs
-│       │   ├── voice_service.rs  # Generation queue, any-tts integration
+│       │   ├── voice_service.rs  # Generation queue, omnivoice-rs integration
 │       │   ├── profile_service.rs
 │       │   ├── story_service.rs
 │       │   └── model_service.rs
@@ -168,12 +177,11 @@ omnivox/
 │   ├── coding/                   # Coding standards & patterns
 │   └── rules/                    # Project rules & constraints
 │
-├── agent-skills/                 # AI agent skill documents
-│   ├── SKILL.md                  # Master skill index
-│   ├── backend-rust.md
-│   ├── frontend-react.md
-│   ├── database.md
-│   └── audio-pipeline.md
+├── .agent/                       # Antigravity Agent Configuration
+│   ├── skills/                   # 176 AI agent skill documents
+│   ├── agents/                   # 2 Expert agent definitions
+│   ├── workflows/                # 15 Automated workflows
+│   └── rules/                    # 13 System & project rules
 │
 ├── package.json
 ├── pnpm-lock.yaml
