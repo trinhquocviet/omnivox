@@ -36,11 +36,28 @@ jobs:
       # - name: Lint
       #   run: pnpm lint
 
-      - name: Typecheck
+      - name: Frontend typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Frontend tests
         run: pnpm test
+
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - name: Backend tests
+        run: pnpm test:backend
 
   # ──────────────────────────────────────────────
   # Job 2: Build macOS app (Apple Silicon only)
