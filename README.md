@@ -18,7 +18,7 @@ A local-first, multilingual AI voice cloning and synthesis desktop application p
 
 ## Overview
 
-OmniVox is a desktop application inspired by [jamiepine/voicebox](https://github.com/jamiepine/voicebox), purpose-built to provide a first-class experience for [OmniVoice](https://github.com/k2-fsa/OmniVoice) — a state-of-the-art multilingual zero-shot TTS model supporting 600+ languages. The app keeps all voice data, models, and generated audio entirely on your machine (local-first, privacy-focused), while offering a clean, intuitive UI for cloning voices, generating speech, organizing stories, and managing model downloads.
+OmniVox is a desktop application purpose-built to provide a first-class experience for [OmniVoice](https://github.com/k2-fsa/OmniVoice) — a state-of-the-art multilingual zero-shot TTS model supporting 600+ languages. The app keeps all voice data, models, and generated audio entirely on your machine (local-first, privacy-focused), while offering a clean, intuitive UI for cloning voices, generating speech, organizing stories, and managing model downloads.
 
 **Primary engine:** OmniVoice (compiled as a standalone binary and loaded as a Tauri sidecar)  
 **Future engines:** Additional TTS/STT engines can be compiled as binaries and loaded via the same sidecar pattern.
@@ -59,7 +59,7 @@ OmniVox is a desktop application inspired by [jamiepine/voicebox](https://github
 
 | Layer | Technology |
 |---|---|
-| Desktop Shell | Tauri 2.0 (latest) |
+| Desktop Shell | Tauri v2 |
 | Rust Backend | Poem web framework + poem-openapi |
 | TTS/STT Engine | OmniVoice (Sidecar Binary via local HTTP) |
 | Frontend | React 19, TypeScript, Vike (SSG/SPA) |
@@ -237,16 +237,22 @@ pnpm build
 
 ## Release
 
+OmniVox uses GitHub Actions for automated CI/CD builds and releases.
+
 ```bash
-# Bump version (updates Cargo.toml + package.json + tauri.conf.json)
-make version VERSION=1.2.0
+# 1. Update version numbers in package.json, Cargo.toml, and tauri.conf.json
 
-# Build release artifacts for all platforms (CI/CD driven)
-make release
+# 2. Commit your changes
+git commit -am "chore: bump version to 0.1.0"
 
-# Sign and notarize (macOS)
-make notarize
+# 3. Create a version tag
+git tag v0.1.0
+
+# 4. Push the tag to GitHub
+git push origin v0.1.0
 ```
+
+> **Note on macOS Builds:** Pushing a `v*` tag automatically triggers the GitHub Actions workflow to build the application and create a Draft Release with the `.dmg` attached. The macOS app is **ad-hoc signed** (free). If users encounter a "damaged app" or Gatekeeper warning, they can bypass it by right-clicking the app and selecting **Open**, or by running `xattr -rd com.apple.quarantine /Applications/OmniVox.app` in the terminal.
 
 ---
 
@@ -334,12 +340,6 @@ Project-specific skills tailored to the OmniVox tech stack:
 
 For full architecture details, see [.agents/ARCHITECTURE.md](.agents/ARCHITECTURE.md).
 
-### Prompt Templates
-
-See [docs/coding/PROMPT_TEMPLATES.md](docs/coding/PROMPT_TEMPLATES.md) for a list of reusable prompts to trigger specific Agent workflows (like starting a new feature using the strict SDLC pipeline).
-
----
-
 ## Contributing
 
 See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for setup, coding standards, branch strategy, and PR guidelines.
@@ -349,3 +349,9 @@ See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for setup, coding standards, br
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## Disclaimer
+
+This application is provided "as is", without warranty of any kind. Use **AT YOUR OWN RISK**. The authors or copyright holders shall not be liable for any claim, damages, or other liability arising from, out of, or in connection with the software or the use or other dealings in the software.
