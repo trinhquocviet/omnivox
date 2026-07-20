@@ -1,0 +1,135 @@
+name: "Build & Release OmniVox"
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ──────────────────────────────────────────────
+  # Job 1: Fast checks on Linux (free runner)
+  # ──────────────────────────────────────────────
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+  # ──────────────────────────────────────────────
+  # Job 2: Build macOS app (Apple Silicon only)
+  # ──────────────────────────────────────────────
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # ── Node.js ──
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # ── Rust ──
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      # ── Python (uv) ──
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        run: uv python install 3.12
+
+      # ── Frontend Dependencies ──
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      # ── Build OmniVoice Server (Python → PyInstaller → tar.gz) ──
+      - name: Build OmniVoice server
+        working-directory: src-tauri/OmniVoice
+        run: |
+          uv sync
+          uv run pyinstaller -y \
+            --onedir \
+            --name omnivoice-server \
+            --add-data "omnivoice/omnivoice/models:omnivoice/models" \
+            server.py
+          tar -czf dist/omnivoice-server.tar.gz -C dist omnivoice-server
+
+      # ── Build Tauri App ──
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # ── Uncomment when you have Apple Developer certs ──
+          # APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          # APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # APPLE_ID: ${{ secrets.APPLE_ID }}
+          # APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          # APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "OmniVox v__VERSION__"
+          releaseBody: |
+            See assets below to download and install.
+
+            **macOS users**: If you see a security warning, right-click the app → Open,
+            or run: `xattr -rd com.apple.quarantine /Applications/OmniVox.app`
+          releaseDraft: true
+          prerelease: false
+          args: --target aarch64-apple-darwin
+
+      # ── Upload as artifact (for non-tag builds) ──
+      - name: Upload build artifact
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: omnivox-macos-aarch64
+          path: |
+            src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app
+          retention-days: 7

@@ -1,51 +1,16 @@
-# Database Design
+# Database Architecture
 
-> SQLite schema, migration strategy, and data access patterns for OmniVox.
+OmniVox uses **SQLite** via `sqlx` in the Rust backend. The database file is stored in the application's local data directory:
+- **macOS**: `~/Library/Application Support/com.omnivox.app/database.sqlite`
+- **Windows**: `C:\Users\<User>\AppData\Local\com.omnivox.app\database.sqlite`
+- **Linux**: `~/.local/share/com.omnivox.app/database.sqlite`
 
----
+## Schema Overview
 
-## Setup
-
-OmniVox uses **SQLite** via the `sqlx` crate with compile-time query checking.
-
-```toml
-# Cargo.toml
-[dependencies]
-sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio", "macros", "migrate"] }
-```
-
-The database file is located at `{app_data_dir}/omnivox.db`.
-
-SQLite is opened in **WAL mode** for better concurrent read performance:
-```sql
-PRAGMA journal_mode=WAL;
-PRAGMA foreign_keys=ON;
-PRAGMA synchronous=NORMAL;
-```
-
----
-
-## Migration Strategy
-
-Migrations are managed by `sqlx::migrate!()` and run automatically on app startup.
-
-```
-src-tauri/src/db/migrations/
-├── 001_initial.sql
-├── 002_add_settings.sql
-└── 003_story_built_path.sql
-```
-
-Each migration is run exactly once. Sqlx tracks applied migrations in a `_sqlx_migrations` table.
-
----
-
-## Schema
-
-### `voice_profiles`
+### `audio_profiles`
 
 ```sql
-CREATE TABLE voice_profiles (
+CREATE TABLE audio_profiles (
     id              TEXT PRIMARY KEY,           -- UUID v4
     title           TEXT NOT NULL,
     description     TEXT,
@@ -58,48 +23,84 @@ CREATE TABLE voice_profiles (
     updated_at      TEXT NOT NULL
 );
 
-CREATE INDEX idx_profiles_language ON voice_profiles(language);
+CREATE INDEX idx_profiles_language ON audio_profiles(language);
 ```
 
 ---
 
-### `generation_history`
+### `models`
 
 ```sql
-CREATE TABLE generation_history (
-    id               TEXT PRIMARY KEY,          -- UUID v4
-    profile_id       TEXT,                      -- nullable (profile may be deleted)
-    profile_snapshot TEXT NOT NULL,             -- JSON: copy of profile at generation time
-    text             TEXT NOT NULL,
-    language         TEXT NOT NULL,
-    engine           TEXT NOT NULL DEFAULT 'omnivoice',
-    status           TEXT NOT NULL DEFAULT 'pending',
-    -- status: pending | running | completed | failed | cancelled
-    output_path      TEXT,                      -- null until completed
-    error_message    TEXT,
-    duration_ms      INTEGER,
-    created_at       TEXT NOT NULL,
-    completed_at     TEXT,
-
-    FOREIGN KEY (profile_id) REFERENCES voice_profiles(id) ON DELETE SET NULL
+CREATE TABLE models (
+    id                TEXT PRIMARY KEY,
+    name              TEXT NOT NULL,
+    description       TEXT,
+    hf_link           TEXT NOT NULL UNIQUE,
+    created_at        TEXT NOT NULL,
+    is_locked         INTEGER NOT NULL DEFAULT 0,
+    status            TEXT NOT NULL DEFAULT 'not_downloaded',
+    download_progress REAL,
+    local_path        TEXT,
+    downloaded_at     TEXT
 );
-
-CREATE INDEX idx_generations_status    ON generation_history(status);
-CREATE INDEX idx_generations_created   ON generation_history(created_at DESC);
-CREATE INDEX idx_generations_profile   ON generation_history(profile_id);
-CREATE INDEX idx_generations_language  ON generation_history(language);
 ```
 
-**profile_snapshot JSON shape:**
+---
+
+### `generations`
+
+```sql
+CREATE TABLE generations (
+    id                  TEXT PRIMARY KEY,
+    profile_snapshot    TEXT NOT NULL,          -- JSON snapshot of profile at generation time
+    model_snapshot      TEXT NOT NULL,          -- JSON snapshot of model at generation time
+    additional_settings TEXT,                   -- JSON additional TTS settings
+    status              TEXT NOT NULL DEFAULT 'pending',
+    error_message       TEXT,
+    duration_ms         INTEGER,
+    created_at          TEXT NOT NULL,
+    completed_at        TEXT
+);
+
+CREATE INDEX idx_generations_status ON generations(status);
+```
+
+**model_snapshot JSON shape:**
 ```json
 {
-  "title": "My Voice",
-  "language": "en",
-  "ref_audio_path": "/path/to/audio.wav",
-  "ref_text": "Hello.",
-  "instruct": "Speak calmly.",
-  "engine": "omnivoice"
+  "id": "omnivoice",
+  "name": "OmniVoice",
+  "description": "OmniVoice is a massively multilingual zero-shot text-to-speech (TTS) model...",
+  "hfLink": "k2-fsa/OmniVoice",
+  "isLocked": true,
+  "status": "available",
+  "localPath": "/path/to/model",
+  "downloadedAt": "..."
 }
+```
+
+---
+
+### `audio_syntheses`
+
+```sql
+CREATE TABLE audio_syntheses (
+    id              TEXT PRIMARY KEY,
+    generation_id   TEXT NOT NULL,
+    output_path     TEXT NOT NULL,
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    name            TEXT,
+    text            TEXT NOT NULL,
+    language        TEXT NOT NULL,
+    status          TEXT NOT NULL,
+    profile_id      TEXT,
+    FOREIGN KEY (generation_id) REFERENCES generations(id) ON DELETE CASCADE,
+    FOREIGN KEY (profile_id)    REFERENCES audio_profiles(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_audio_syntheses_generation ON audio_syntheses(generation_id);
+CREATE INDEX idx_audio_syntheses_profile    ON audio_syntheses(profile_id);
 ```
 
 ---
@@ -111,7 +112,7 @@ CREATE TABLE stories (
     id               TEXT PRIMARY KEY,
     title            TEXT NOT NULL,
     description      TEXT,
-    built_audio_path TEXT,                      -- null until "Build" is triggered
+    built_audio_path TEXT,                     -- null until "Build" is triggered
     created_at       TEXT NOT NULL,
     updated_at       TEXT NOT NULL
 );
@@ -123,35 +124,36 @@ CREATE TABLE stories (
 
 ```sql
 CREATE TABLE story_clips (
-    id             TEXT PRIMARY KEY,
-    story_id       TEXT NOT NULL,
-    generation_id  TEXT NOT NULL,
-    position       INTEGER NOT NULL,            -- 0-indexed ordering
-    gap_ms         INTEGER NOT NULL DEFAULT 0,  -- silence gap before this clip
-
-    FOREIGN KEY (story_id)      REFERENCES stories(id)             ON DELETE CASCADE,
-    FOREIGN KEY (generation_id) REFERENCES generation_history(id)  ON DELETE CASCADE,
+    id                 TEXT PRIMARY KEY,
+    story_id           TEXT NOT NULL,
+    audio_synthesis_id TEXT NOT NULL,
+    position           INTEGER NOT NULL,
+    gap_ms             INTEGER NOT NULL DEFAULT 0,
+    trim_start_ms      INTEGER NOT NULL DEFAULT 0,
+    trim_end_ms        INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (story_id)           REFERENCES stories(id)           ON DELETE CASCADE,
+    FOREIGN KEY (audio_synthesis_id) REFERENCES audio_syntheses(id)   ON DELETE CASCADE,
     UNIQUE (story_id, position)
 );
 
-CREATE INDEX idx_story_clips_story    ON story_clips(story_id, position);
-CREATE INDEX idx_story_clips_gen      ON story_clips(generation_id);
+CREATE INDEX idx_story_clips_story ON story_clips(story_id, position);
+CREATE INDEX idx_story_clips_audio ON story_clips(audio_synthesis_id);
 ```
 
 ---
 
-### `model_downloads`
+### `story_resources`
 
 ```sql
-CREATE TABLE model_downloads (
-    id                TEXT PRIMARY KEY,         -- "omnivoice-base", "kokoro-82m", etc.
-    engine            TEXT NOT NULL,
-    model_type        TEXT NOT NULL,            -- "tts" | "stt" | "transcribe"
-    local_path        TEXT,
-    status            TEXT NOT NULL DEFAULT 'available',
-    -- status: available | downloading | downloaded | error
-    download_progress REAL,                     -- 0.0–1.0 while downloading
-    downloaded_at     TEXT
+CREATE TABLE story_resources (
+    id                 TEXT PRIMARY KEY,
+    story_id           TEXT NOT NULL,
+    audio_synthesis_id TEXT NOT NULL,
+    name               TEXT NOT NULL,
+    created_at         TEXT NOT NULL,
+    FOREIGN KEY (story_id)           REFERENCES stories(id)           ON DELETE CASCADE,
+    FOREIGN KEY (audio_synthesis_id) REFERENCES audio_syntheses(id)   ON DELETE CASCADE,
+    UNIQUE (story_id, audio_synthesis_id)
 );
 ```
 
@@ -162,15 +164,16 @@ CREATE TABLE model_downloads (
 ```sql
 CREATE TABLE app_settings (
     key   TEXT PRIMARY KEY,
-    value TEXT NOT NULL                         -- JSON value
+    value TEXT NOT NULL                        -- JSON value
 );
 
 -- Seed defaults
-INSERT OR IGNORE INTO app_settings VALUES ('max_concurrent_jobs', '2');
-INSERT OR IGNORE INTO app_settings VALUES ('default_engine', '"omnivoice"');
-INSERT OR IGNORE INTO app_settings VALUES ('default_language', '"auto"');
-INSERT OR IGNORE INTO app_settings VALUES ('audio_output_format', '"wav"');
-INSERT OR IGNORE INTO app_settings VALUES ('theme', '"system"');
+INSERT OR IGNORE INTO app_settings (key, value) VALUES
+    ('max_concurrent_jobs', '2'),
+    ('default_engine',      '"omnivoice"'),
+    ('default_language',    '"auto"'),
+    ('audio_output_format', '"wav"'),
+    ('theme',               '"system"');
 ```
 
 ---
@@ -178,41 +181,6 @@ INSERT OR IGNORE INTO app_settings VALUES ('theme', '"system"');
 ## Repository Pattern
 
 Each entity has a corresponding `*_repo.rs` file under `src-tauri/src/db/repos/`.
-
-```rust
-// db/repos/profile_repo.rs
-use sqlx::SqlitePool;
-use crate::db::models::VoiceProfile;
-
-pub async fn list(pool: &SqlitePool, language: Option<&str>) -> Result<Vec<VoiceProfile>> {
-    let rows = sqlx::query_as!(
-        VoiceProfile,
-        r#"SELECT * FROM voice_profiles
-           WHERE ($1 IS NULL OR language = $1)
-           ORDER BY created_at DESC"#,
-        language
-    )
-    .fetch_all(pool)
-    .await?;
-    Ok(rows)
-}
-
-pub async fn create(pool: &SqlitePool, profile: &NewVoiceProfile) -> Result<VoiceProfile> {
-    let id = uuid::Uuid::new_v4().to_string();
-    let now = chrono::Utc::now().to_rfc3339();
-    sqlx::query!(
-        r#"INSERT INTO voice_profiles
-           (id, title, description, language, ref_audio_path, ref_text, instruct, default_engine, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"#,
-        id, profile.title, profile.description, profile.language,
-        profile.ref_audio_path, profile.ref_text, profile.instruct,
-        profile.default_engine, now, now
-    )
-    .execute(pool)
-    .await?;
-    get(pool, &id).await
-}
-```
 
 ---
 
@@ -222,34 +190,66 @@ pub async fn create(pool: &SqlitePool, profile: &NewVoiceProfile) -> Result<Voic
 // db/models.rs
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
-pub struct VoiceProfile {
+#[derive(Debug, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioProfile {
     pub id: String,
+    #[serde(rename = "name")]
     pub title: String,
     pub description: Option<String>,
     pub language: String,
     pub ref_audio_path: String,
     pub ref_text: Option<String>,
     pub instruct: Option<String>,
+    #[serde(rename = "engine")]
     pub default_engine: String,
     pub created_at: String,
     pub updated_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
-pub struct GenerationHistory {
+#[serde(rename_all = "camelCase")]
+pub struct Generation {
     pub id: String,
-    pub profile_id: Option<String>,
-    pub profile_snapshot: String,  // JSON string
-    pub text: String,
-    pub language: String,
-    pub engine: String,
+    pub profile_snapshot: String,
+    pub model_snapshot: String,
+    pub additional_settings: Option<String>,
     pub status: String,
-    pub output_path: Option<String>,
     pub error_message: Option<String>,
     pub duration_ms: Option<i64>,
     pub created_at: String,
     pub completed_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioSynthesis {
+    pub id: String,
+    pub generation_id: String,
+    pub output_path: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub name: Option<String>,
+    pub text: String,
+    pub language: String,
+    pub status: String,
+    pub profile_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewGenerationJob {
+    pub profile_id: Option<String>,
+    pub text: String,
+    pub language: String,
+    pub model_id: Option<String>,
+    // The following fields can override profile settings if provided
+    pub instruct: Option<String>,
+    pub ref_audio: Option<String>,
+    pub ref_text: Option<String>,
+    pub additional_settings: Option<AdditionalSettings>,
+    pub story_id: Option<String>,
+    pub name: Option<String>,
 }
 ```
 
@@ -259,6 +259,6 @@ pub struct GenerationHistory {
 
 - SQLite WAL mode is set at connection time via `PRAGMA journal_mode=WAL`
 - `sqlx::SqlitePool` with `max_connections = 5` is sufficient for this workload
-- `generation_history` is the most queried table; indexes on `status` and `created_at` cover all common query patterns
-- `profile_snapshot` JSON is stored as TEXT; no JSON column functions needed (Rust handles deserialization)
+- `generations` is a heavily used table; index on `status` covers status tracking updates
+- `model_snapshot` and `profile_snapshot` JSON is stored as TEXT; no JSON column functions needed (Rust handles deserialization)
 - SQLite `INTEGER` is used for `duration_ms` and `gap_ms` (milliseconds fit in 32-bit int for any reasonable audio)

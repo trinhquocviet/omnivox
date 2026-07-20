@@ -57,10 +57,11 @@ Voice Profiles are reusable voice identity configurations that users create once
 
 ---
 
-## F-02 — Voice Clone (Generation)
+## F-02 — Generate (Voice Clone)
 
-### Overview
-The Voice Clone page is the primary generation interface. Users select a voice profile, optionally override parameters, type their text, and submit a generation request.
+**Status**: Defined
+
+The Generate page is the primary synthesis interface. Users select a voice profile, optionally override parameters, type their text, and submit a generation request.
 
 ### Form Fields
 
@@ -109,6 +110,8 @@ COMPLETED → REGENERATING → COMPLETED (user action)
 
 ## F-03 — Generation History
 
+**Status**: Implemented
+
 ### Overview
 Every generation job (past or present) is stored and visible in a chronological list.
 
@@ -128,6 +131,7 @@ Every generation job (past or present) is stored and visible in a chronological 
 | `duration_ms` | int? | audio duration when completed |
 | `created_at` | datetime | |
 | `completed_at` | datetime? | |
+| `additional_settings` | JSON | inference_steps, guidance_scale, speed, duration, denoise, preprocess_prompt, postprocess_output |
 
 ### Behaviors
 
@@ -192,7 +196,7 @@ Stories let users group generated audio clips, arrange them in sequence, and com
 - Clip is appended at the end (highest position)
 - Alternatively, inside the Story view, user can browse/search history and add
 
-**Story Timeline View**
+**Audio Editor**
 - Clips displayed as ordered rows with drag-and-drop reordering
 - Each clip shows: text excerpt, voice profile name, language, duration
 - User can set gap (silence) before each clip (in milliseconds)
@@ -299,3 +303,28 @@ OmniVoice supports 600+ languages. The UI will expose the following curated list
 `auto`, `en` (English), `zh` (Chinese), `ja` (Japanese), `ko` (Korean), `de` (German), `fr` (French), `es` (Spanish), `pt` (Portuguese), `ru` (Russian), `it` (Italian), `vi` (Vietnamese), `th` (Thai), `ar` (Arabic), `hi` (Hindi), `id` (Indonesian), `ms` (Malay), `nl` (Dutch), `pl` (Polish), `tr` (Turkish)
 
 The full OmniVoice language list will be loaded dynamically from the `omnivoice-rs` crate metadata.
+
+---
+
+## F-08 — App Status
+
+### Overview
+A global unified status system that tracks the state of the backend (running generation jobs, downloading models) and engine readiness.
+
+### Behaviors
+- **Background Tracking:** A Rust service aggregates status from DB tables (`model_downloads`, `generation_history`).
+- **Live Updates:** Pushed to the frontend via a unified SSE stream (`/api/v1/status/events`).
+- **UI Visibility:** A small status widget at the bottom of the sidebar shows engine readiness (e.g., "OmniVoice: ready") and the count/description of active jobs (e.g., "Tasks (1): Generating...").
+
+---
+
+## F-09 — Engine Sync
+
+### Overview
+A startup handshake that ensures the frontend uses the backend's canonical definitions for engines, IDs, and supported languages.
+
+### Behaviors
+- **Canonical Registry:** The backend exposes `/api/v1/engines` detailing supported engines and their current status. The base metadata (IDs, names, supported languages) is loaded directly from universal JSON files in `shared/data/`.
+- **Startup Sync:** The frontend fetches this on mount and caches it in a Zustand store.
+- **ID Normalization:** Inconsistencies like `OmniVoice` vs `omnivoice` are resolved transparently by the frontend store.
+- **Language Truth:** The frontend imports the exact same JSON files from `shared/data/` for its internal fallback logic, guaranteeing it perfectly matches the backend without duplicating the 600+ language arrays in TypeScript.

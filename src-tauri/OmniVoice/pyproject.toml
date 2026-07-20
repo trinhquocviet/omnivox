@@ -1,0 +1,22 @@
+[project]
+name = "omnivoice-server"
+version = "0.1.0"
+description = "FastAPI server for OmniVoice"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+    "pydantic>=2.0.0",
+    "omnivoice",
+    "pyinstaller"
+]
+
+[tool.uv.sources]
+omnivoice = { path = "OmniVoice" }
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["server"]

@@ -1,16 +1,58 @@
 @import "tailwindcss";
-@plugin "daisyui" {
-  themes: winter --default;
+@plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "omnivox";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f4f6;
+  --color-base-300: oklch(93.268% 0.016 262.751);
+  --color-base-content: #1a1b22;
+  --color-primary: #3c51c2;
+  --color-primary-content: #ffffff;
+  --color-secondary: #5c5f61;
+  --color-secondary-content: #ffffff;
+  --color-accent: #894d00;
+  --color-accent-content: #ffffff;
+  --color-neutral: #77767F;
+  --color-neutral-content: oklch(98% 0.002 247.839);
+  --color-info: oklch(88.127% 0.085 214.515);
+  --color-info-content: oklch(17.625% 0.017 214.515);
+  --color-success: oklch(80.494% 0.077 197.823);
+  --color-success-content: oklch(16.098% 0.015 197.823);
+  --color-warning: oklch(89.172% 0.045 71.47);
+  --color-warning-content: oklch(17.834% 0.009 71.47);
+  --color-error: #ff5252;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
-:root {
-  --radius-box: 1rem;
-  --radius-field: 1.9rem;
+@theme {
+  --color-background: #fbf8ff;
+  --color-on-background: #1a1b22;
+  --color-surface: #fbf8ff;
+  --color-surface-container: #eeedf7;
+  --color-surface-container-low: #f4f2fd;
+  --color-on-surface: #1a1b22;
+  --color-on-surface-variant: #454653;
+  --color-outline-variant: #c5c5d5;
 }
 
 /* OmniVox Custom Base Styles */
 @layer base {
+  html, * {
+    scrollbar-width: thin;
+  }
+
   body {
-    @apply antialiased min-h-screen bg-base-100 text-base-content;
+    @apply antialiased min-h-screen bg-background text-on-background;
   }
 }

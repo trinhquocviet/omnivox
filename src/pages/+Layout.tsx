@@ -1,31 +1,41 @@
-import React from 'react';
-import { usePageContext } from 'vike-react/usePageContext';
-import { Sidebar } from '../components/Sidebar';
-import { GlobalAudioPlayer } from '../components/GlobalAudioPlayer';
-import { AudioPlayerProvider } from '../contexts/AudioPlayerContext';
+import React, { useEffect, useState } from 'react';
+import clsx from 'clsx';
+import { Toaster } from '@/pages/_components/Toaster';
+import { useAppStatus } from '@/hooks/useAppStatus';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GlobalActivityStatus } from '@/pages/_components/GlobalActivityStatus';
+import { MacOSTitleBar } from '@/pages/_components/MacOSTitleBar';
+import { isMacOS } from '@/utils/platform';
+
 import '../styles/global.css';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const pageContext = usePageContext();
-  const urlPathname = pageContext.urlPathname;
-  return (
-    <AudioPlayerProvider>
-      <div className="flex h-screen w-screen p-0 font-[system-ui,sans-serif] bg-base-300">
-        <div className="flex w-full h-full overflow-hidden border border-base-300 bg-base-100 relative">
-          {/* Floating Sidebar */}
-          <Sidebar urlPathname={urlPathname} />
+const MACOS_CLASSES: string = 'h-[26px] [@media(-webkit-min-device-pixel-ratio:2)]:h-[32px]';
+const MACOS_PT_CLASSES: string = 'pt-[26px] [@media(-webkit-min-device-pixel-ratio:2)]:pt-[32px]';
 
-          {/* Main Content Area */}
-          <div className="flex-1 flex flex-col min-w-0 bg-base-100 z-0 relative">
-            <main className="flex-1 overflow-y-auto px-10 py-10 pb-24">
-              {children}
-            </main>
-            
-            {/* Global Audio Player */}
-            <GlobalAudioPlayer />
-          </div>
-        </div>
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient());
+  const [isMac, setIsMac] = useState(false);
+
+  useEffect(() => {
+    isMacOS().then(setIsMac);
+    useAppStatus.getState().connect();
+    return () => {
+      useAppStatus.getState().disconnect();
+    };
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MacOSTitleBar isMac={isMac} className={MACOS_CLASSES}>
+        <GlobalActivityStatus />
+      </MacOSTitleBar>
+      <div className={clsx(
+        'flex h-screen w-screen font-sans bg-background text-on-background',
+        { [MACOS_PT_CLASSES]: isMac }
+      )}>
+        {children}
       </div>
-    </AudioPlayerProvider>
+      <Toaster />
+    </QueryClientProvider>
   );
 }

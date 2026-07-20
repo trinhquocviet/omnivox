@@ -1,0 +1,7 @@
+{
+  "ports": {
+    "frontend": 1420,
+    "backend": 4892,
+    "sidecar": 8000
+  }
+}
