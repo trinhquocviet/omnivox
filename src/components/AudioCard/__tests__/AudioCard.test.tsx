@@ -112,7 +112,7 @@ describe('AudioCard (Unified Component)', () => {
       render(<AudioCard {...defaultSynthProps} />);
       expect(screen.getByText('Hello world synthesis')).toBeInTheDocument();
       expect(screen.getByText('en')).toBeInTheDocument();
-      expect(screen.getByText(/gen/)).toBeInTheDocument();
+      expect(screen.getByText(/omnivoice-v1/)).toBeInTheDocument();
     });
 
     it('renders Wait loader when processing', () => {

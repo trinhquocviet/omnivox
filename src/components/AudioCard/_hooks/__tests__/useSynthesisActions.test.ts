@@ -167,14 +167,14 @@ describe('useSynthesisActions', () => {
   });
 
   describe('handleRegenerate', () => {
-    it('should call enqueueTask with right settings', async () => {
+    it('should call regenerateAudioSynthesis command and invalidate query', async () => {
       const { result } = renderHook(() => useSynthesisActions(defaultProps));
       
       await act(async () => {
         await result.current.handleRegenerate();
       });
 
-      expect(mockEnqueueTask).toHaveBeenCalled();
+      expect(invoke).toHaveBeenCalledWith(tauriCommands.regenerateAudioSynthesis, { id: 'test-id' });
       expect(mockInvalidateSynthesesQuery).toHaveBeenCalled();
     });
   });
