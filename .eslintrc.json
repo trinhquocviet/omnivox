@@ -3,14 +3,21 @@
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
     "plugin:react-hooks/recommended",
-    "prettier"
+    "prettier",
+    "plugin:storybook/recommended"
   ],
   "parser": "@typescript-eslint/parser",
-  "plugins": ["@typescript-eslint"],
+  "plugins": [
+    "@typescript-eslint"
+  ],
   "root": true,
   "env": {
     "browser": true,
     "es2022": true
   },
-  "ignorePatterns": ["dist", "src-tauri", ".eslintrc.json"]
+  "ignorePatterns": [
+    "dist",
+    "src-tauri",
+    ".eslintrc.json"
+  ]
 }

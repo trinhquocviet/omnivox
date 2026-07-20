@@ -1,0 +1,21 @@
+.agents/
+node_modules/
+dist/
+build/
+target/
+.pnpm-store
+coverage
+
+# Configuration files
+.*rc
+.*rc.*
+*.config.*
+*-lock.*
+*.lock
+package.json
+tsconfig*.json
+.gitignore
+.gitattributes
+.DS_Store
+Makefile
+pnpm-workspace.yaml

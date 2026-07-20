@@ -1,0 +1,11 @@
+[
+  {
+    "id": "omnivoice",
+    "displayName": "OmniVoice",
+    "version": "1.0.0",
+    "features": [
+      "tts",
+      "voice_clone"
+    ]
+  }
+]

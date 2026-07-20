@@ -4,7 +4,25 @@ dist-ssr
 *.local
 .env
 .DS_Store
+coverage/
+*.lcov
+test-errors.log
+.pnpm-store
 
 # Tauri
 src-tauri/target
 src-tauri/gen
+
+*storybook.log
+storybook-static
+
+/tasks
+/stitch
+/temp
+/log
+graphify-out/
+.pnpm-store
+
+# Agents
+.agents/workflows/squad.md
+.agents/agents/

@@ -22,9 +22,12 @@ OmniVox is a **Tauri 2.0** desktop application. The Tauri shell manages the nati
 │                               │  ├── voice           │   │
 │                               │  ├── profile         │   │
 │                               │  ├── story           │   │
-│                               │  └── model           │   │
+│                               │  ├── model           │   │
+│                               │  ├── engine_registry │   │
+│                               │  └── status          │   │
 │                               │                      │   │
-│                               │  omnivoice-rs        │   │
+│                               │  shared/data/*.json  │   │
+│                               │  omnivoice-server    │   │
 │                               │  SQLite (sqlx)       │   │
 │                               │  Audio I/O (cpal)    │   │
 │                               └──────────────────────┘   │
@@ -53,37 +56,34 @@ All pages render client-side (CSR). No SSR. Tauri serves the pre-built static bu
 |---|---|
 | Server/API state (fetch, cache, refetch) | TanStack Query v5 |
 | Global UI state (current audio, sidebar, theme) | Zustand |
+| High-frequency complex UI state (e.g., AudioEditor playhead, timeline) | Zustand (localized subscriptions via `useShallow`) |
 | Form state | React Hook Form |
 | Local component state | `useState` / `useReducer` |
 
 ### API Communication
 
-The frontend communicates with the Rust backend via two channels:
+The frontend communicates with the Rust backend exclusively via Tauri IPC:
 
-**1. HTTP REST (primary data operations)**
+**1. Tauri IPC Commands (RPC)**
 ```typescript
-// src/lib/api.ts
-const BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:4892';
+// src/lib/rpc.ts (Type-safe Tauri IPC wrapper)
+import { rpc } from '@/lib/rpc';
+import { tauriCommands } from '@/config/tauri';
 
-export async function getProfiles(): Promise<Profile[]> {
-  const res = await fetch(`${BASE}/api/v1/profiles`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+export async function fetchProfiles(cursor?: string) {
+  // Uses Tauri IPC instead of HTTP fetch
+  return rpc(tauriCommands.getProfiles, { cursor, limit: 50 });
 }
 ```
 
-**2. Tauri IPC Commands (OS-level operations)**
+The app no longer uses HTTP `fetch` for data operations from the frontend; the Poem REST server is strictly for external integrations. All CRUD operations and OS-level operations use Tauri IPC.
+
+**2. File Dialogs & OS Interactions**
 ```typescript
 import { invoke } from '@tauri-apps/api/core';
 
 // File dialog
 const path = await invoke<string>('open_file_dialog', { accept: ['wav','mp3'] });
-
-// Start recording
-await invoke('start_recording');
-
-// Stop recording and get path
-const audioPath = await invoke<string>('stop_recording');
 ```
 
 **3. Server-Sent Events (live status updates)**
@@ -100,19 +100,19 @@ es.onmessage = (e) => {
 
 ```
 src/pages/
-├── index/                 # @/pages/index → "/"  (Voice Clone)
+├── index/                 # @/pages/index → "/"  (Generate)
+│   ├── _components/       # Private components
+│   ├── _hooks/            # Private hooks
 │   ├── +Page.tsx
 │   └── +config.ts
 ├── profiles/
-│   ├── +Page.tsx          # "/profiles"  (list)
-│   └── @id/
-│       └── +Page.tsx      # "/profiles/:id"  (edit)
+│   ├── _components/
+│   ├── _validations/
+│   └── +Page.tsx          # "/profiles"
 ├── history/
 │   └── +Page.tsx          # "/history"
 ├── stories/
-│   ├── +Page.tsx          # "/stories"  (list)
-│   └── @id/
-│       └── +Page.tsx      # "/stories/:id"  (story editor)
+│   └── +Page.tsx          # "/stories"
 ├── models/
 │   └── +Page.tsx          # "/models"
 └── settings/
@@ -123,39 +123,48 @@ src/pages/
 
 ## 3. Backend Architecture
 
-### Rust Crate Layout
+## High-Level Structure
 
-```
-src-tauri/src/
-├── main.rs                # Tauri setup, Poem server spawn, app lifecycle
-├── commands/              # Tauri IPC endpoints
-│   ├── mod.rs
-│   ├── audio.rs           # record_start, record_stop, playback_*
-│   └── fs.rs              # open_file_dialog, get_app_data_dir
-├── api/                   # Poem HTTP route handlers
-│   ├── mod.rs             # Route registration
-│   ├── profiles.rs        # CRUD for voice profiles
-│   ├── generations.rs     # Submit, list, cancel, delete generations
-│   ├── stories.rs         # CRUD stories, manage clips, build story audio
-│   └── models.rs          # List, download, delete models
-├── services/              # Pure business logic (no HTTP concerns)
-│   ├── voice_service.rs   # TTS generation queue (Tokio bounded channel)
-│   ├── profile_service.rs
-│   ├── story_service.rs
-│   └── model_service.rs
-├── db/                    # Database layer
-│   ├── mod.rs
-│   ├── pool.rs            # sqlx connection pool setup
-│   ├── migrations/        # *.sql migration files
-│   └── repos/             # Repository pattern per entity
-│       ├── profile_repo.rs
-│       ├── generation_repo.rs
-│       ├── story_repo.rs
-│       └── model_repo.rs
-└── audio/
-    ├── recorder.rs        # cpal microphone capture
-    ├── player.rs          # rodio output (managed globally)
-    └── merger.rs          # WAV concatenation for stories
+```text
+omnivox/
+├── shared/                # Universal shared data (e.g. JSON definitions)
+│   └── data/              # Engine and language canonical definitions
+├── src/                   # React Frontend (Tauri Webview)
+│   ├── components/        # Reusable UI elements (Sidebar, Layout, Cards)
+│   ├── pages/             # Vike page components
+│   ├── stores/            # Zustand stores for state
+│   ├── hooks/             # Custom React hooks
+│   └── utils/             # Utility functions
+├── src-tauri/
+│   ├── migrations/        # SQLite migration files
+│   ├── OmniVoice/         # Python backend for OmniVoice
+│   └── src/               # Rust Backend Core
+│       ├── main.rs                # Tauri setup, Poem server spawn, app lifecycle
+│       ├── commands/              # Tauri IPC endpoints
+│       │   ├── mod.rs
+│       │   ├── audio.rs           # record_start, record_stop, playback_*
+│       │   └── fs.rs              # open_file_dialog, get_app_data_dir
+│       ├── api/                   # Poem HTTP route handlers
+│       │   ├── mod.rs             # Route registration
+│       │   ├── profiles.rs        # CRUD for voice profiles
+│       │   ├── generations.rs     # Submit, list, cancel, delete generations
+│       │   ├── stories.rs         # CRUD stories, manage clips, build story audio
+│       │   └── models.rs          # List, download, delete models
+│       ├── services/              # Pure business logic (no HTTP concerns)
+│       │   ├── voice_service.rs   # TTS generation queue (Tokio bounded channel)
+│       │   ├── profile_service.rs
+│       │   ├── story_service.rs
+│       │   ├── model_service.rs
+│       │   ├── engine_registry.rs # Canonical engine definitions
+│       │   └── status_service.rs  # Aggregated app status
+│       ├── db/                    # Database layer
+│       │   ├── mod.rs
+│       │   ├── pool.rs            # sqlx connection pool setup
+│       │   └── repos/             # Repository pattern per entity
+│       └── audio/
+│           ├── recorder.rs        # cpal microphone capture
+│           ├── player.rs          # rodio output (managed globally)
+│           └── merger.rs          # WAV concatenation for stories
 ```
 
 ### Poem HTTP Server
@@ -225,38 +234,47 @@ GET    /api/v1/models                # list all models (local + remote catalog)
 POST   /api/v1/models/:id/download   # start download
 DELETE /api/v1/models/:id            # delete local files
 GET    /api/v1/models/events         # SSE for download progress
+
+GET    /api/v1/engines               # list all available engines and languages
+GET    /api/v1/status                # poll global app status
+GET    /api/v1/status/events         # SSE stream for all status changes
 ```
 
 ---
 
-## 4. TTS Integration (omnivoice-rs / OmniVoice)
+## 4. TTS Integration (OmniVoice Python Sidecar)
+
+### OmniVoice Submodule & FastAPI Sidecar
+
+Instead of directly compiling the ML models into the main Tauri app, OmniVox bundles the `OmniVoice` Python project as a git submodule. During the build process, the python backend is packaged (e.g., into `omnivoice-server.tar.gz`). At runtime, the Tauri backend extracts this package to the AppData directory and spawns the FastAPI server as a Tauri **sidecar**. 
+The Rust backend then communicates with this Python server via HTTP, which handles the actual TTS inference. This provides better isolation and prevents the main UI process from crashing if an inference thread panics or OOMs.
+
+To ensure reproducible builds and version consistency, OmniVox uses a setup script (`scripts/setup_omnivoice.ts`) executed during the `postinstall` hook of `pnpm install`. This script automatically manages the `OmniVoice` git submodule, fetching and checking out the specific version defined in `package.json` under `config.omnivoiceVersion`.
+
+```rust
+// src-tauri/build.rs
+// Packages the OmniVoice python backend (e.g., omnivoice-server.tar.gz)
+// and ensures it's available in the resources directory for Tauri to bundle.
+```
 
 ### Voice Generation Pipeline
 
 ```rust
 // services/voice_service.rs
-use omnivoice_infer::{OmniVoiceModel, TtsRequest};
-
-pub async fn generate(job: &GenerationJob, db: &Pool) -> Result<PathBuf> {
-    // 1. Load (or reuse cached) model
-    let model = model_cache::get_or_load::<OmniVoiceModel>(&job.model_path).await?;
-
-    // 2. Build request
-    let req = TtsRequest {
-        text: job.text.clone(),
-        language: Some(job.language.clone()),
-        reference_audio: job.ref_audio_path.as_deref().map(load_audio),
-        instruct: job.instruct.clone(),
-        ..Default::default()
-    };
-
-    // 3. Run inference (async, cancellable)
-    let wav_bytes = model.generate(req).await?;
-
-    // 4. Write to disk
-    let out_path = app_data_dir().join("generated").join(format!("{}.wav", job.id));
-    std::fs::write(&out_path, wav_bytes)?;
-
+pub async fn process_job(
+    job: &GenerationJob,
+    db: &SqlitePool,
+    app_data_dir: PathBuf,
+    client: &reqwest::Client,
+    sidecar_port: u16,
+) -> Result<PathBuf> {
+    let out_path = app_data_dir.join("generated").join(format!("{}.wav", job.id));
+    
+    // Instead of spawning a CLI subprocess, we send an HTTP request to the Python sidecar
+    let sidecar_url = format!("http://127.0.0.1:{}/v1/audio/speech", sidecar_port);
+    
+    // ... payload construction and sidecar API invocation ...
+    
     Ok(out_path)
 }
 ```
@@ -323,6 +341,7 @@ CREATE TABLE generation_history (
     duration_ms INTEGER,
     created_at TEXT NOT NULL,
     completed_at TEXT,
+    additional_settings TEXT,
     FOREIGN KEY (profile_id) REFERENCES voice_profiles(id) ON DELETE SET NULL
 );
 
@@ -360,28 +379,29 @@ CREATE TABLE model_downloads (
 
 ## 6. Audio Pipeline
 
-### Recording
+### Recording (Frontend)
 
 ```
-Microphone → cpal AudioInputStream
-           → ring buffer (f32 PCM)
-           → on stop_recording: encode to WAV (hound crate)
-           → write to temp file
-           → return path via Tauri command
+Microphone → Browser MediaRecorder API
+           → Audio Blob (webm/mp4)
+           → blobToWav encoder (custom utility)
+           → WAV file Blob
+           → base64 encoding → sent to backend via IPC
 ```
 
-Max recording time enforced by a Tokio timeout that fires `stop_recording` automatically after 15 seconds.
+Recording is handled client-side in the React application (e.g. via `useAudioRecorder.ts`), and encodes to a standardized WAV format before interacting with the file system or backend.
 
-### Playback
+### Playback (Frontend)
 
 ```
-Generated WAV file
-  → rodio Sink
+Generated WAV file (on disk)
+  → backend read_audio_file (Tauri IPC)
+  → Uint8Array Blob URL
+  → Howler.js (Frontend)
   → OS audio output
-  → global singleton (AppAudioPlayer)
 ```
 
-Only one `Sink` is active at a time. The global player is held in Tauri `AppState` and controlled via Tauri IPC commands or direct calls from services.
+Playback is managed entirely in the frontend using `Howler.js` via the `useHowler.ts` hook. The audio visualizations are rendered efficiently on a canvas via `Waveform.tsx`.
 
 ### Story Audio Merge
 
@@ -424,6 +444,6 @@ Clip 1 WAV + gap_ms silence
 ## 9. Performance Notes
 
 - **Model Loading**: OmniVoice model weights are loaded once and cached in an `Arc<Mutex<ModelCache>>` to avoid re-loading per generation
-- **Candle Backend**: `omnivoice-rs` will use CUDA (NVIDIA), Metal (Apple Silicon), or CPU automatically — surfaced as a status in the Model Manager
+- **PyTorch Backend**: `OmniVoice` will use CUDA (NVIDIA), Metal (Apple Silicon), or CPU automatically — surfaced as a status in the Model Manager
 - **Generation Queue**: Bounded concurrency prevents OOM from too many parallel inference tasks
 - **SQLite WAL Mode**: Enabled for concurrent read performance while a generation job writes its result
