@@ -10,6 +10,10 @@
 
 A local-first, multilingual AI voice cloning and synthesis desktop application powered by OmniVoice — built with Tauri 2.0, Rust, and React.
 
+<p align="center">
+  <img src="src/assets/screenshot.png" alt="OmniVox App Screenshot" width="800" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);" />
+</p>
+
 ---
 
 ## Overview
