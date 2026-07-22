@@ -52,8 +52,6 @@
       "entitlements": "./Entitlements.plist",
       "signingIdentity": "-"
     },
-    "resources": [
-      "OmniVoice/dist/omnivoice-server.tar.gz"
-    ]
+    "resources": []
   }
 }

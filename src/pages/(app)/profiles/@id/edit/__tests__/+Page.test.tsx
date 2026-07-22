@@ -5,6 +5,7 @@ import { EditProfileHeaderActions } from '../EditProfileHeaderActions';
 import { invoke } from '@tauri-apps/api/core';
 import { usePageContext } from 'vike-react/usePageContext';
 import userEvent from '@testing-library/user-event';
+import { tauriCommands } from '@/config/tauri';
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(),
@@ -80,7 +81,7 @@ describe('EditProfilePage', () => {
     expect(document.querySelector('.loading-spinner')).toBeInTheDocument();
     
     await waitFor(() => {
-      expect(invoke).toHaveBeenCalledWith('get_profile', { id: '123' });
+      expect(invoke).toHaveBeenCalledWith(tauriCommands.getProfile, { id: '123' });
     });
 
     expect(document.querySelector('.loading-spinner')).not.toBeInTheDocument();
@@ -149,7 +150,7 @@ describe('EditProfilePage', () => {
     await user.click(btn);
 
     await waitFor(() => {
-      expect(invoke).toHaveBeenCalledWith('update_profile', expect.any(Object));
+      expect(invoke).toHaveBeenCalledWith(tauriCommands.updateProfile, expect.any(Object));
     });
   });
 });

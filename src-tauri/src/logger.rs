@@ -97,7 +97,7 @@ pub fn append_log(app_handle: &tauri::AppHandle, log_entry: &str) -> std::io::Re
         writeln!(file, "{}", formatted_entry)?;
         
         // Emit event to frontend
-        let _ = app_handle.emit("log-emitted", &formatted_entry);
+        let _ = app_handle.emit("log_emitted", &formatted_entry);
     }
     
     Ok(())

@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { trackAction } from '../logger';
 import * as core from '@tauri-apps/api/core';
+import { tauriCommands } from '@/config/tauri';
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(),
@@ -16,7 +17,7 @@ describe('Logger Utility', () => {
 
     trackAction('Clicked Button');
 
-    expect(core.invoke).toHaveBeenCalledWith('track_action', { action: 'Clicked Button' });
+    expect(core.invoke).toHaveBeenCalledWith(tauriCommands.trackAction, { action: 'Clicked Button' });
   });
 
   test('trackAction fails silently if backend is unreachable', async () => {
@@ -29,7 +30,7 @@ describe('Logger Utility', () => {
     // Since it's a promise, we must wait a tick to ensure no unhandled rejections
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(core.invoke).toHaveBeenCalledWith('track_action', { action: 'Failed Action' });
+    expect(core.invoke).toHaveBeenCalledWith(tauriCommands.trackAction, { action: 'Failed Action' });
     expect(consoleSpy).not.toHaveBeenCalled(); // No console.error since it fails silently
 
     consoleSpy.mockRestore();

@@ -114,7 +114,7 @@ pub async fn get_app_status(state: State<'_, AppState>) -> Result<AppStatus, Str
 }
 
 pub fn emit_status_event(app_handle: &AppHandle, event: StatusEvent) {
-    let _ = app_handle.emit("app-status", event);
+    let _ = app_handle.emit("app_status", event);
 }
 
 #[tauri::command]

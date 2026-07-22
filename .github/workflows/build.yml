@@ -19,15 +19,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.0.9
         with:
           version: latest
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install frontend dependencies
@@ -36,11 +38,36 @@ jobs:
       # - name: Lint
       #   run: pnpm lint
 
-      - name: Typecheck
+      - name: Frontend typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Frontend tests
         run: pnpm test
+
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2.9.1
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        run: uv python install 3.12
+
+      - name: Backend tests
+        run: pnpm test:backend
 
   # ──────────────────────────────────────────────
   # Job 2: Build macOS app (Apple Silicon only)
@@ -50,18 +77,18 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           submodules: recursive
 
       # ── Node.js ──
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6.0.9
         with:
           version: latest
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       # ── Rust ──
@@ -70,14 +97,14 @@ jobs:
           targets: aarch64-apple-darwin
 
       - name: Rust cache
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@v2.9.1
         with:
           workspaces: src-tauri
           cache-on-failure: true
 
       # ── Python (uv) ──
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v9.0.0
         with:
           enable-cache: true
 
@@ -100,9 +127,10 @@ jobs:
             server.py
           tar -czf dist/omnivoice-server.tar.gz -C dist omnivoice-server
 
-      # ── Build Tauri App ──
-      - name: Build Tauri app
-        uses: tauri-apps/tauri-action@v0
+      # ── Build Tauri App (Release) ──
+      - name: Build Tauri app (Release)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # ── Uncomment when you have Apple Developer certs ──
@@ -123,13 +151,30 @@ jobs:
           prerelease: false
           args: --target aarch64-apple-darwin
 
+      # ── Build Tauri App (Build Only) ──
+      - name: Build Tauri app (Build Only)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --target aarch64-apple-darwin
+
+      # ── Upload server separately to GitHub Release ──
+      - name: Upload OmniVoice server to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3.0.2
+        with:
+          files: src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
+
       # ── Upload as artifact (for non-tag builds) ──
       - name: Upload build artifact
         if: "!startsWith(github.ref, 'refs/tags/')"
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: omnivox-macos-aarch64
           path: |
             src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
             src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app
+            src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
           retention-days: 7
