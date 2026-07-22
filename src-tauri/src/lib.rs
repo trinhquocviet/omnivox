@@ -80,6 +80,9 @@ pub fn run() {
             commands::stories::remove_story_resource,
             commands::logger::track_action,
             commands::logger::get_initial_logs,
+            commands::setup::check_system_status,
+            commands::setup::download_server,
+            commands::setup::init_db_if_missing,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

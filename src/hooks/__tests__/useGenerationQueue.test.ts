@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useGenerationQueue } from '@/hooks/useGenerationQueue';
 import { invoke } from '@tauri-apps/api/core';
+import { tauriCommands } from '@/config/tauri';
 
 describe('useGenerationQueue', () => {
   beforeEach(() => {
@@ -17,7 +18,7 @@ describe('useGenerationQueue', () => {
     vi.mocked(invoke).mockResolvedValueOnce({ items: [{ id: '1', status: 'completed' }], hasMore: false, nextCursor: null });
 
     await useGenerationQueue.getState().fetchTasks();
-    expect(invoke).toHaveBeenCalledWith('get_audio_syntheses', { limit: 12 });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.getAudioSyntheses, { limit: 12 });
     expect(useGenerationQueue.getState().tasks).toHaveLength(1);
     expect(useGenerationQueue.getState().tasks[0]!.id).toBe('1');
   });
@@ -30,24 +31,24 @@ describe('useGenerationQueue', () => {
       settings: { language: 'en', modelId: 'omnivoice', inferenceSteps: 32 } as any,
       profileId: 'prof1'
     });
-    expect(invoke).toHaveBeenCalledWith('create_audio_synthesis', expect.objectContaining({
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.createAudioSynthesis, expect.objectContaining({
       payload: expect.objectContaining({ text: 'hello', profileId: 'prof1' })
     }));
     // After create, it calls fetchTasks which calls get_audio_syntheses
-    expect(invoke).toHaveBeenCalledWith('get_audio_syntheses', { limit: 12 });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.getAudioSyntheses, { limit: 12 });
   });
 
   it('removeTask deletes job and refetches', async () => {
     vi.mocked(invoke).mockResolvedValue({ items: [], hasMore: false, nextCursor: null });
     await useGenerationQueue.getState().removeTask('123');
-    expect(invoke).toHaveBeenCalledWith('delete_audio_synthesis', { id: '123' });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.deleteAudioSynthesis, { id: '123' });
   });
 
   it('cancelTask cancels job and refetches', async () => {
     vi.mocked(invoke).mockResolvedValue({ items: [], hasMore: false, nextCursor: null });
     await useGenerationQueue.getState().cancelTask('123');
-    expect(invoke).toHaveBeenCalledWith('cancel_audio_synthesis', { id: '123' });
-    expect(invoke).toHaveBeenCalledWith('get_audio_syntheses', { limit: 12 });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.cancelAudioSynthesis, { id: '123' });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.getAudioSyntheses, { limit: 12 });
   });
 
   it('retryTask removes old task and enqueues new one', async () => {
@@ -64,8 +65,8 @@ describe('useGenerationQueue', () => {
 
     await useGenerationQueue.getState().retryTask(mockTask);
 
-    expect(invoke).toHaveBeenCalledWith('delete_audio_synthesis', { id: '123' });
-    expect(invoke).toHaveBeenCalledWith('create_audio_synthesis', expect.objectContaining({
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.deleteAudioSynthesis, { id: '123' });
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.createAudioSynthesis, expect.objectContaining({
       payload: expect.objectContaining({
         text: 'hello retry',
         additionalSettings: expect.objectContaining({ inferenceSteps: 10 })
@@ -113,7 +114,7 @@ describe('useGenerationQueue', () => {
 
     await useGenerationQueue.getState().retryTask(mockTask);
 
-    expect(invoke).toHaveBeenCalledWith('create_audio_synthesis', expect.objectContaining({
+    expect(invoke).toHaveBeenCalledWith(tauriCommands.createAudioSynthesis, expect.objectContaining({
       payload: expect.objectContaining({
         text: 'hello retry',
         additionalSettings: expect.objectContaining({ inferenceSteps: 32 }) // fallback to defaults

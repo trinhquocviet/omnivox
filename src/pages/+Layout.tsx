@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GlobalActivityStatus } from '@/pages/_components/GlobalActivityStatus';
 import { MacOSTitleBar } from '@/pages/_components/MacOSTitleBar';
 import { isMacOS } from '@/utils/platform';
+import { SetupGuard } from '@/pages/_components/SetupGuard';
 
 import '../styles/global.css';
 
@@ -33,7 +34,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         'flex h-screen w-screen font-sans bg-background text-on-background',
         { [MACOS_PT_CLASSES]: isMac }
       )}>
-        {children}
+        <SetupGuard>
+          {children}
+        </SetupGuard>
       </div>
       <Toaster />
     </QueryClientProvider>

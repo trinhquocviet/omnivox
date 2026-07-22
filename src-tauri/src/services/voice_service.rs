@@ -8,7 +8,7 @@ use std::path::PathBuf;
 #[cfg(debug_assertions)]
 use std::process::Stdio;
 use std::sync::Arc;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 #[cfg(debug_assertions)]
 use tokio::process::Command;
 use tokio::sync::{mpsc, Semaphore};
@@ -190,15 +190,14 @@ async fn spawn_sidecar_debug(app_handle: &tauri::AppHandle, sidecar_port: u16, h
 }
 
 #[cfg(not(debug_assertions))]
-async fn spawn_sidecar_release(app_handle: &tauri::AppHandle, sidecar_port: u16, handle: SidecarHandle) {
-    use tauri::Manager;
-
+pub(crate) async fn spawn_sidecar_release(app_handle: &tauri::AppHandle, sidecar_port: u16, handle: SidecarHandle) {
     let app_data = app_handle.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
     let sidecar_dir = app_data.join("sidecar");
     let server_bin = get_server_binary_path(&sidecar_dir);
 
-    if let Err(e) = ensure_sidecar_extracted(app_handle, &sidecar_dir, &server_bin).await {
-        error!("Extraction failed: {}", e);
+    if !server_bin.exists() {
+        error!("OmniVoice server binary not found at {:?}. Waiting for setup wizard to download it.", server_bin);
+        // We do not start the sidecar yet; frontend wizard will trigger it.
         return;
     }
 
@@ -212,40 +211,6 @@ fn get_server_binary_path(sidecar_dir: &PathBuf) -> PathBuf {
         sidecar_dir.join("omnivoice-server").join("omnivoice-server.exe")
     } else {
         sidecar_dir.join("omnivoice-server").join("omnivoice-server")
-    }
-}
-
-#[cfg(not(debug_assertions))]
-async fn ensure_sidecar_extracted(app_handle: &tauri::AppHandle, sidecar_dir: &PathBuf, server_bin: &PathBuf) -> anyhow::Result<()> {
-    use tauri::Manager;
-    if server_bin.exists() {
-        return Ok(());
-    }
-
-    info!("OmniVoice server binary not found at {:?}, extracting...", server_bin);
-    let resource_dir = app_handle.path().resource_dir().unwrap_or_else(|_| PathBuf::from("."));
-    let tar_path = resource_dir.join("OmniVoice").join("dist").join("omnivoice-server.tar.gz");
-    
-    if !tar_path.exists() {
-        let msg = format!("omnivoice-server.tar.gz not found in resources at {:?}", tar_path);
-        error!("{}", msg);
-        anyhow::bail!(msg);
-    }
-
-    tokio::fs::create_dir_all(sidecar_dir).await?;
-    
-    let tar_status = tokio::process::Command::new("tar")
-        .args(["-xzf", tar_path.to_str().unwrap(), "-C", sidecar_dir.to_str().unwrap()])
-        .status()
-        .await?;
-        
-    if tar_status.success() {
-        info!("Successfully extracted omnivoice-server.tar.gz to AppData");
-        Ok(())
-    } else {
-        let msg = "Failed to extract omnivoice-server.tar.gz".to_string();
-        app_handle.log_action(&format!("[SIDECAR ERROR] {}", msg));
-        anyhow::bail!(msg);
     }
 }
 

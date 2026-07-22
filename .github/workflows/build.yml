@@ -150,6 +150,13 @@ jobs:
           prerelease: false
           args: --target aarch64-apple-darwin
 
+      # ── Upload server separately to GitHub Release ──
+      - name: Upload OmniVoice server to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
+
       # ── Upload as artifact (for non-tag builds) ──
       - name: Upload build artifact
         if: "!startsWith(github.ref, 'refs/tags/')"
@@ -159,4 +166,5 @@ jobs:
           path: |
             src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
             src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app
+            src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
           retention-days: 7

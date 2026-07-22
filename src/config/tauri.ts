@@ -5,6 +5,9 @@ export const tauriCommands = {
   getModels: 'get_models',
   loadOmnivoice: 'load_omnivoice',
   unloadOmnivoice: 'unload_omnivoice',
+  checkSystemStatus: 'check_system_status',
+  downloadServer: 'download_server',
+  initDbIfMissing: 'init_db_if_missing',
 
   // Profiles
   getProfiles: 'get_profiles',
@@ -53,14 +56,15 @@ export const tauriCommands = {
 } as const;
 
 export const tauriEvents = {
-  appStatus: 'app-status',
+  appStatus: 'app_status',
   modelProgress: 'model_progress',
   sidecarStatus: 'sidecar_status',
+  downloadServerProgress: 'download_server_progress',
   downloadProgress: 'download_progress',
   downloadComplete: 'download_complete',
   downloadError: 'download_error',
   generationProgress: 'generation_progress',
   generationComplete: 'generation_complete',
   generationError: 'generation_error',
-  logEmitted: 'log-emitted',
+  logEmitted: 'log_emitted',
 } as const;

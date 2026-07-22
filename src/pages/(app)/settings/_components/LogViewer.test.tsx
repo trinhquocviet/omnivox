@@ -3,6 +3,7 @@ import { expect, test, vi, describe, beforeEach } from 'vitest';
 import { LogViewer } from './LogViewer';
 import * as core from '@tauri-apps/api/core';
 import * as event from '@tauri-apps/api/event';
+import { tauriCommands, tauriEvents } from '@/config/tauri';
 
 // Mock Tauri modules
 vi.mock('@tauri-apps/api/core', () => ({
@@ -48,8 +49,8 @@ describe('LogViewerComponent', () => {
       expect(logContent).toBeInTheDocument();
     });
 
-    expect(core.invoke).toHaveBeenCalledWith('get_initial_logs', undefined);
-    expect(event.listen).toHaveBeenCalledWith('log-emitted', expect.any(Function));
+    expect(core.invoke).toHaveBeenCalledWith(tauriCommands.getInitialLogs, undefined);
+    expect(event.listen).toHaveBeenCalledWith(tauriEvents.logEmitted, expect.any(Function));
   });
 
   test('FE_LOG_02: Verify real-time log appending', async () => {
