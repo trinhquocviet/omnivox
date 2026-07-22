@@ -148,6 +148,7 @@ jobs:
             or run: `xattr -rd com.apple.quarantine /Applications/OmniVox.app`
           releaseDraft: true
           prerelease: false
+          includeRelease: ${{ startsWith(github.ref, 'refs/tags/') }}
           args: --target aarch64-apple-darwin
 
       # ── Upload server separately to GitHub Release ──
