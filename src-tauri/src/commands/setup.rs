@@ -166,3 +166,14 @@ pub async fn init_db_if_missing(_app_handle: AppHandle, _state: State<'_, AppSta
     info!("Database is automatically initialized by the backend on startup.");
     Ok(())
 }
+
+#[tauri::command]
+pub async fn restart_app(app_handle: AppHandle) -> Result<(), String> {
+    info!("Restarting app...");
+    let current_exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    std::process::Command::new(current_exe)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    app_handle.exit(0);
+    Ok(())
+}

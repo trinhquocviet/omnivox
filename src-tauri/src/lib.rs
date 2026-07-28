@@ -83,6 +83,7 @@ pub fn run() {
             commands::setup::check_system_status,
             commands::setup::download_server,
             commands::setup::init_db_if_missing,
+            commands::setup::restart_app,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

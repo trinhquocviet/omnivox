@@ -8,7 +8,9 @@ use std::path::PathBuf;
 #[cfg(debug_assertions)]
 use std::process::Stdio;
 use std::sync::Arc;
-use tauri::{Emitter, Manager};
+use tauri::Emitter;
+#[cfg(not(debug_assertions))]
+use tauri::Manager;
 #[cfg(debug_assertions)]
 use tokio::process::Command;
 use tokio::sync::{mpsc, Semaphore};
