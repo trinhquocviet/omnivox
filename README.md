@@ -68,7 +68,7 @@ OmniVox is a desktop application purpose-built to provide a first-class experien
 | Audio I/O | `cpal` (recording), `rodio` (playback) |
 | State Mgmt | Zustand + TanStack Query |
 | Build Tool | Vite (underlying Vike) |
-| Package Mgr | pnpm |
+| Package Mgr | bun |
 
 ---
 
@@ -158,8 +158,7 @@ omnivox/
 ├── tasks/                        # Completed and ongoing tasks
 │
 ├── package.json
-├── pnpm-workspace.yaml
-├── pnpm-lock.yaml
+├── bun.lockb
 ├── vite.config.ts
 ├── tsconfig.json
 └── Makefile                      # Dev/build/release shortcuts
@@ -171,7 +170,7 @@ omnivox/
 
 ### System Requirements (Development)
 - **Rust** 1.85+ (stable) with `cargo`
-- **Node.js** 20+ and **pnpm** 9+
+- **Node.js** 20+ and **bun**
 - **Python** 3.10+ and **uv** (Astral's Python package manager for OmniVoice sidecar)
 - **Tauri CLI v2**: `cargo install tauri-cli --version "^2"`
 - **System deps** (Linux): `libwebkit2gtk-4.1-dev`, `libssl-dev`, `libsoup-3.0-dev`, `build-essential`
@@ -194,7 +193,7 @@ git clone https://github.com/trinhquocviet/omnivox.git
 cd omnivox
 
 # 2. Install frontend dependencies (this also automatically checks out the OmniVoice submodule)
-pnpm install
+bun install
 
 # 3. Fetch Rust dependencies (this also compiles Candle — takes a few minutes first time)
 cargo fetch
@@ -209,10 +208,10 @@ cp .env.example .env
 
 ```bash
 # Start Tauri dev mode (launches Vite + Tauri simultaneously)
-pnpm tauri dev
+bun run tauri dev
 
-# Frontend only (browser preview without Tauri shell)
-pnpm dev
+# Web only
+bun run dev
 
 # Rust backend only (useful for API testing)
 cargo run --bin omnivox-server
@@ -224,13 +223,13 @@ cargo run --bin omnivox-server
 
 ```bash
 # Production build (outputs to src-tauri/target/release/bundle/)
-pnpm tauri build
+bun run tauri build
 
 # Debug build (faster, includes devtools)
-pnpm tauri build --debug
+bun run tauri build --debug
 
-# Frontend bundle only
-pnpm build
+# Web only
+bun run build
 ```
 
 ---
@@ -262,10 +261,10 @@ See [docs/technical/TESTING.md](docs/technical/TESTING.md) for details on the te
 
 ```bash
 # Run unit tests
-pnpm test
+bun run test
 
-# Run tests with coverage (V8)
-pnpm test:coverage
+# With coverage
+bun run test:coverage
 ```
 
 ---

@@ -249,7 +249,7 @@ GET    /api/v1/status/events         # SSE stream for all status changes
 Instead of directly compiling the ML models into the main Tauri app, OmniVox bundles the `OmniVoice` Python project as a git submodule. During the build process, the python backend is packaged (e.g., into `omnivoice-server.tar.gz`). At runtime, the Tauri backend extracts this package to the AppData directory and spawns the FastAPI server as a Tauri **sidecar**. 
 The Rust backend then communicates with this Python server via HTTP, which handles the actual TTS inference. This provides better isolation and prevents the main UI process from crashing if an inference thread panics or OOMs.
 
-To ensure reproducible builds and version consistency, OmniVox uses a setup script (`scripts/setup_omnivoice.ts`) executed during the `postinstall` hook of `pnpm install`. This script automatically manages the `OmniVoice` git submodule, fetching and checking out the specific version defined in `package.json` under `config.omnivoiceVersion`.
+To ensure reproducible builds and version consistency, OmniVox uses a setup script (`scripts/setup_omnivoice.ts`) executed during the `postinstall` hook of `bun install`. This script automatically manages the `OmniVoice` git submodule, fetching and checking out the specific version defined in `package.json` under `config.omnivoiceVersion`.
 
 ```rust
 // src-tauri/build.rs

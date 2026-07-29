@@ -17,7 +17,7 @@
 ### Install Command
 
 ```bash
-pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8
+bun add -d vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8
 ```
 
 ---
@@ -481,7 +481,7 @@ Based on risk analysis of the OmniVox codebase:
 - [x] Create `tests/setup.ts` with global mocks
 - [x] Create `tests/__mocks__/` for Tauri API stubs
 - [x] Add `test` / `test:watch` / `test:coverage` scripts to `package.json`
-- [x] Verify green run: `pnpm test` (0 tests found, 0 failures)
+- [x] Verify green run: `bun test` (0 tests found, 0 failures)
 
 ### Phase 2 — Pure Functions (Day 1-2)
 
@@ -557,13 +557,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test:coverage
+          node-version: lts/*
+      - run: bun install --frozen-lockfile
+      - run: bun run test:coverage
       - uses: actions/upload-artifact@v4
         if: always()
         with:

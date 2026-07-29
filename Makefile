@@ -1,19 +1,19 @@
 .PHONY: dev build lint typecheck format
 
 dev:
-	pnpm run tauri dev
+	bun run tauri dev
 
 build:
-	pnpm run tauri build
+	bun run tauri build
 
 lint:
-	pnpm run lint
+	bun run lint
 	cd src-tauri && cargo clippy -- -D warnings
 
 typecheck:
-	pnpm run typecheck
+	bun run typecheck
 	cd src-tauri && cargo check
 
 format:
-	pnpm exec prettier --write "src/**/*.{ts,tsx,css}"
+	bun x prettier --write "src/**/*.{ts,tsx,css}"
 	cd src-tauri && cargo fmt

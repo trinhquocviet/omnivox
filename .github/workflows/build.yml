@@ -25,26 +25,23 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: pnpm/action-setup@v6.0.9
-        with:
-          version: latest
+      - uses: oven-sh/setup-bun@v2.2.0
 
       - uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # - name: Lint
-      #   run: pnpm lint
+      #   run: bun run lint
 
       - name: Frontend typecheck
-        run: pnpm typecheck
+        run: bun run typecheck
 
       - name: Frontend tests
-        run: pnpm test
+        run: bun test
 
       - name: Install Tauri Linux dependencies
         run: |
@@ -59,6 +56,7 @@ jobs:
         with:
           workspaces: src-tauri
           cache-on-failure: true
+          shared-key: "release-${{ runner.os }}"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v9.0.0
@@ -69,7 +67,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Backend tests
-        run: pnpm test:backend
+        run: bun run test:backend
 
   # ──────────────────────────────────────────────
   # Job 2: Build macOS app (Apple Silicon only)
@@ -83,15 +81,12 @@ jobs:
         with:
           submodules: recursive
 
-      # ── Node.js ──
-      - uses: pnpm/action-setup@v6.0.9
-        with:
-          version: latest
+      # ── Node.js & Bun ──
+      - uses: oven-sh/setup-bun@v2.2.0
 
       - uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
-          cache: pnpm
 
       # ── Rust ──
       - uses: dtolnay/rust-toolchain@stable
@@ -103,6 +98,7 @@ jobs:
         with:
           workspaces: src-tauri
           cache-on-failure: true
+          shared-key: "release-${{ runner.os }}"
 
       # ── Python (uv) ──
       - name: Install uv
@@ -115,7 +111,7 @@ jobs:
 
       # ── Frontend Dependencies ──
       - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # ── Build OmniVoice Server (Python → PyInstaller → tar.gz) ──
       - name: Build OmniVoice server
@@ -193,15 +189,12 @@ jobs:
         with:
           submodules: recursive
 
-      # ── Node.js ──
-      - uses: pnpm/action-setup@v6.0.9
-        with:
-          version: latest
+      # ── Node.js & Bun ──
+      - uses: oven-sh/setup-bun@v2.2.0
 
       - uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
-          cache: pnpm
 
       # ── Rust ──
       - uses: dtolnay/rust-toolchain@stable
@@ -213,6 +206,7 @@ jobs:
         with:
           workspaces: src-tauri
           cache-on-failure: true
+          shared-key: "release-${{ runner.os }}"
 
       # ── Python (uv) ──
       - name: Install uv
@@ -225,7 +219,7 @@ jobs:
 
       # ── Frontend Dependencies ──
       - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # ── Build OmniVoice Server (Python → PyInstaller → zip) ──
       - name: Build OmniVoice server
