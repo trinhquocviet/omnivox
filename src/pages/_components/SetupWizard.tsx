@@ -5,7 +5,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Bot, AlertCircle, CheckCircle, Download, Loader2 } from 'lucide-react';
 import { tauriEvents, tauriCommands } from '@/config/tauri';
 
-export const SETUP_STEPS = {
+const SETUP_STEPS = {
   PROMPT: 'prompt',
   DOWNLOADING: 'downloading',
   EXTRACTING: 'extracting',
@@ -13,10 +13,10 @@ export const SETUP_STEPS = {
   SUCCESS: 'success',
 } as const;
 
-export type SetupStep = typeof SETUP_STEPS[keyof typeof SETUP_STEPS];
+type SetupStep = typeof SETUP_STEPS[keyof typeof SETUP_STEPS];
 
-export function useSetupWizard() {
-  const [step, setStep] = useState<SetupStep>(SETUP_STEPS.PROMPT);
+function useSetupWizard(initialStep: SetupStep = SETUP_STEPS.PROMPT) {
+  const [step, setStep] = useState<SetupStep>(initialStep);
   const [progress, setProgress] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -67,24 +67,17 @@ export function useSetupWizard() {
   return { step, progress, errorMsg, handleApprove, handleCancel };
 }
 
-interface SetupWizardProps {
-  onComplete: () => void;
-  mockStep?: SetupStep;
-}
-
-export function SetupWizard({ onComplete, mockStep }: SetupWizardProps) {
+export function SetupWizard() {
   const { step, progress, errorMsg, handleApprove, handleCancel } = useSetupWizard();
-
-  const currentStep = mockStep || step;
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center p-8 bg-background">
       <div className="w-full max-w-md bg-surface p-8 rounded-2xl shadow-xl flex flex-col items-center text-center space-y-6">
-        {currentStep === SETUP_STEPS.PROMPT && renderPrompt(handleCancel, handleApprove)}
-        {currentStep === SETUP_STEPS.DOWNLOADING && renderDownloading(progress)}
-        {currentStep === SETUP_STEPS.EXTRACTING && renderExtracting()}
-        {currentStep === SETUP_STEPS.ERROR && renderError(errorMsg, handleCancel, handleApprove)}
-        {currentStep === SETUP_STEPS.SUCCESS && renderSuccess()}
+        {step === SETUP_STEPS.PROMPT && renderPrompt(handleCancel, handleApprove)}
+        {step === SETUP_STEPS.DOWNLOADING && renderDownloading(progress)}
+        {step === SETUP_STEPS.EXTRACTING && renderExtracting()}
+        {step === SETUP_STEPS.ERROR && renderError(errorMsg, handleCancel, handleApprove)}
+        {step === SETUP_STEPS.SUCCESS && renderSuccess()}
       </div>
     </div>
   );
