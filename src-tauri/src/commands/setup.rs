@@ -45,9 +45,14 @@ pub async fn check_system_status(app_handle: AppHandle) -> Result<SystemStatus, 
 #[tauri::command]
 pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>) -> Result<(), String> {
     let version = app_handle.package_info().version.to_string();
+    #[cfg(target_os = "windows")]
+    let filename = "omnivoice-server.zip";
+    #[cfg(not(target_os = "windows"))]
+    let filename = "omnivoice-server.tar.gz";
+
     let url = format!(
-        "https://github.com/trinhquocviet/omnivox/releases/download/v{}/omnivoice-server.tar.gz",
-        version
+        "https://github.com/trinhquocviet/omnivox/releases/download/v{}/{}",
+        version, filename
     );
     
     info!("Starting download from {}", url);
@@ -83,8 +88,8 @@ pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>)
         .await
         .map_err(|e| e.to_string())?;
 
-    let tar_path = sidecar_dir.join("omnivoice-server.tar.gz");
-    let mut file = tokio::fs::File::create(&tar_path)
+    let archive_path = sidecar_dir.join(filename);
+    let mut file = tokio::fs::File::create(&archive_path)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -111,19 +116,29 @@ pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>)
     // We can use std library or tokio::process to extract.
     // Given the architecture doc specified `tar` and `flate2`, let's do it natively using tokio::task::spawn_blocking.
     
-    let tar_path_clone = tar_path.clone();
+    let archive_path_clone = archive_path.clone();
     let sidecar_dir_clone = sidecar_dir.clone();
     
     tokio::task::spawn_blocking(move || -> Result<(), String> {
-        let tar_gz = std::fs::File::open(&tar_path_clone).map_err(|e| e.to_string())?;
-        let tar = flate2::read::GzDecoder::new(tar_gz);
-        let mut archive = tar::Archive::new(tar);
-        archive.unpack(&sidecar_dir_clone).map_err(|e| e.to_string())?;
+        #[cfg(not(target_os = "windows"))]
+        {
+            let tar_gz = std::fs::File::open(&archive_path_clone).map_err(|e| e.to_string())?;
+            let tar = flate2::read::GzDecoder::new(tar_gz);
+            let mut archive = tar::Archive::new(tar);
+            archive.unpack(&sidecar_dir_clone).map_err(|e| e.to_string())?;
+        }
+
+        #[cfg(target_os = "windows")]
+        {
+            let zip_file = std::fs::File::open(&archive_path_clone).map_err(|e| e.to_string())?;
+            let mut archive = zip::ZipArchive::new(zip_file).map_err(|e| e.to_string())?;
+            archive.extract(&sidecar_dir_clone).map_err(|e| e.to_string())?;
+        }
         Ok(())
     }).await.map_err(|e| e.to_string())??;
 
-    // Remove the tarball
-    tokio::fs::remove_file(&tar_path)
+    // Remove the archive
+    tokio::fs::remove_file(&archive_path)
         .await
         .map_err(|e| e.to_string())?;
 
