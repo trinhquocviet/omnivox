@@ -41,7 +41,7 @@ jobs:
         run: bun run typecheck
 
       - name: Frontend tests
-        run: bun test
+        run: bun run test
 
       - name: Install Tauri Linux dependencies
         run: |
