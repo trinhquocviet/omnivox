@@ -49,6 +49,8 @@ pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>)
     let filename = "omnivoice-server-windows.tar.gz";
     #[cfg(target_os = "macos")]
     let filename = "omnivoice-server-macos.tar.gz";
+    #[cfg(target_os = "linux")]
+    let filename = "omnivoice-server-linux.tar.gz";
 
     let url = format!(
         "https://github.com/trinhquocviet/omnivox/releases/download/v{}/{}",
