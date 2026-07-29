@@ -8,8 +8,8 @@
 
 The Agentic Kit is a Unified, Scale-Adaptive system that includes:
 
-- **15 Expert Agents** - Role-based AI personas operating in 3 modes: Solo, Squad, and Factory.
-- **26 Skill Sets** - "Sci-Link" (Scientific Linkage) knowledge modules containing 600+ capabilities.
+- **9 Expert Agents** - Role-based AI personas operating in 3 modes: Solo, Squad, and Factory.
+- **193 Skill Sets** - "Sci-Link" (Scientific Linkage) knowledge modules containing 600+ capabilities.
 - **17 Workflows** - Slash command execution campaigns orchestrated by Metadata.
 - **17 DNA Modules (Shared)** - Immutable foundational knowledge and standards.
 
@@ -21,16 +21,26 @@ The Agentic Kit is a Unified, Scale-Adaptive system that includes:
 .agents/
 ├── ARCHITECTURE.md          # Architecture Documentation (English)
 ├── CONCEPTS.md              # Rule, Skill, Workflow Definitions
-├── agents/                  # 20 Specialist Agents
-├── skills/                  # 550+ Skills
-├── workflows/               # 11 Slash Commands
+├── agents/                  # 9 Specialist Agents
+├── skills/                  # 193 Skills
+├── workflows/               # 17 Slash Commands
 ├── rules/                   # Global Rules
-└── scripts/                 # Master Validation Scripts
+└── .shared/                 # 17 Shared DNA Modules
 ```
 
 ---
 
-## 🤖 SDLC Agents (8 Roles)
+## ⚡ Token & Complexity Optimization
+
+To ensure agent operations remain fast, affordable, and maintainable during long runs, the system utilizes two specialized AI skill suites:
+
+- **Context Optimization (Caveman Suite)**: Runs automatically to prevent context window exhaustion by compressing logs, tracking documents, commits, and review comments into ultra-terse language.
+- **Opt-In Complexity Optimization (Ponytail Suite)**: Forces agents to build the simplest, most minimal, and "lazy" solutions (YAGNI, stdlib over dependencies, smallest diffs). Ponytail mode is **OFF** by default. To activate it, you MUST include one of these trigger phrases in your request:
+  - `"apply ponytail"`, `"do not over engineer"`, `"Implement features by the fastest way"`, `"I want to implement this by the lazy way"`, `"fast solution for this"`, `"simplest solution"`, `"minimal solution"`, `"do less"`, `"shortest path"`, `"yagni"`
+
+---
+
+## 🤖 SDLC Agents (9 Roles)
 
 | Agent | Position | Expertise |
 | ----- | ---- | ---- |
@@ -42,54 +52,63 @@ The Agentic Kit is a Unified, Scale-Adaptive system that includes:
 | `senior-software-engineer-frontend`| **Worker** | UI, UX & React/TypeScript |
 | `senior-software-engineer-backend` | **Worker** | Rust, API, Database |
 | `quality-control` | **Acceptance**| Test execution, security audit, gatekeeper |
-| `security-auditor` | **Worker** | Defensive & Offensive Security (Security Armor) |
-| `cloud-architect` | **Worker** | CI/CD, Cloud & Infrastructure Deployment |
-| `codebase-expert` | **Worker** | Source Code Analysis & Refactoring |
-| `game-developer` | **Worker** | Game Development and Embedded Experiences |
-| `debugger` | **Worker** | Troubleshooting & Hotfixing |
-| `seo-specialist` | **Worker** | Growth & Search Engine Optimization (GEO/SEO) |
+| `ui-ux-designer` | **Design** | UI/UX Pro Max, layout prototyping |
 
 ---
 
-## 🧩 Skill System
+## 🧩 Skill System (193 Total)
 
 Modular knowledge domains that Agents can load on-demand based on context.
 
-### Web & UI Development:
-- `modern-web-architect`: Modern Vike/React architecture.
-- `ui-ux-pro-max`: Premium UI with 50+ styles and 21 color palettes.
-- `frontend-design`: UI/UX design patterns and Design Systems.
+### OmniVox Core Skills
+| Skill | Purpose |
+|---|---|
+| `audio-pipeline` | Audio processing pipeline for voice cloning & synthesis |
+| `backend-rust` | Rust backend with Tauri 2.0, Poem, SQLite |
+| `frontend-react` | React 19 + TypeScript + Vike frontend |
 
-### Backend & Infrastructure:
-- `api-patterns`: REST, GraphQL, tRPC design standards.
-- `database-design`: 3NF Schema design and query optimization.
-- `deployment-engineer`: CI/CD pipelines and Docker/K8s deployments.
-
-### Security & Quality:
-- `security-auditor`: OWASP security auditing.
-- `testing-master`: Comprehensive TDD/E2E testing strategies.
-- `production-code-audit`: Source code scanning and enterprise-level standardization.
+### Skill Categories
+| Category | Count | Examples |
+|---|---|---|
+| 🎤 OmniVox Core | 3 | `audio-pipeline`, `backend-rust`, `frontend-react` |
+| 🔒 Security & Pentesting | 42 | `vulnerability-scanner`, `red-team-tactics`, `penetration-tester-master` |
+| ☁️ DevOps & Cloud | 35 | `docker-expert`, `kubernetes-architect`, `github-actions-templates` |
+| 🧪 Testing & TDD | 22 | `tdd-workflow`, `testing-patterns`, `webapp-testing` |
+| 📋 Planning & Strategy | 11 | `brainstorming`, `plan-writing`, `product-driven-planning` |
+| 📝 Code Review & Quality | 10 | `code-review-checklist`, `code-reviewer`, `codex-review` |
+| 🔀 Git & Collaboration | 10 | `git-collaboration-master`, `github-mcp`, `puppeteer-mcp` |
+| 🏗️ Architecture & Design | 9 | `architecture`, `c4-component`, `software-architecture` |
+| 🐛 Debugging | 9 | `debugger`, `systematic-debugging`, `debugging-toolkit-smart-debug` |
+| 🐚 Shell & CLI | 7 | `bash-linux`, `bash-pro`, `powershell-windows` |
+| 🗄️ Database | 5 | `database`, `data-engineering-data-pipeline` |
+| 🎨 Frontend & UI | 4 | `daisyui`, `native-feel-cross-platform-desktop` |
+| 📄 Other | 11 | `doc-coauthoring`, `research-engineer`, `auth-implementation-patterns` |
 
 ---
 
-## 🔄 Workflows (11 Workflows)
+## 🔄 Workflows (17 Workflows)
 
 Trigger workflows using `/command`.
 
-- `/brainstorm`: Socratic idea exploration.
-- `/create`: Initialize new features or projects.
-- `/plan`: Task breakdown and planning (Project Planner).
-- `/orchestrate`: Multi-Agent coordination for complex problems.
-- `/ui-ux-pro-max`: Premium UI design.
-
----
-
-## 🛠️ Validation Scripts
-
-The system uses automated validation scripts to ensure output quality.
-
-- **`checklist.py`**: Core criteria checks (Security, Lint, Schema, Basic tests).
-- **`verify_all.py`**: Comprehensive checks (Lighthouse, E2E Playwright, Bundle Analysis).
+| Command | Description |
+|---|---|
+| `/plan` | Development planning & roadmap |
+| `/test` | Write & run automated tests (TDD) |
+| `/security` | Vulnerability scan & system hardening |
+| `/deploy` | Deploy to Server/Vercel |
+| `/audit` | Comprehensive pre-delivery audit |
+| `/status` | View project status report |
+| `/api` | API Design & Documentation (OpenAPI 3.1) |
+| `/document` | Auto-generate technical documentation |
+| `/performance` | Performance & speed optimization |
+| `/compliance` | Legal compliance check (GDPR, HIPAA) |
+| `/monitor` | System monitoring & pipeline setup |
+| `/onboard` | Onboard new team members |
+| `/release-version` | Version update & Changelog |
+| `/log-error` | Log errors to tracking system |
+| `/update-docs` | Sync documentation with code |
+| `/graphify` | Turn folder into navigable knowledge graph |
+| `/squad` | Agile-Squad SDLC Pipeline Orchestration |
 
 ---
 
@@ -97,9 +116,10 @@ The system uses automated validation scripts to ensure output quality.
 
 | Metric | Value |
 | ------ | ----- |
-| **Total Agents** | 15 |
-| **Total Skills** | 26 Master Kits (Containing 600+ capabilities) |
+| **Total Agents** | 9 |
+| **Total Skills** | 193 |
 | **Standard Workflows** | 17 |
+| **Shared DNA Modules** | 17 |
 | **Domain Coverage** | ~98% Web/Mobile/DevOps/AI/Security |
 
 ---
