@@ -1,9 +1,26 @@
 ---
 name: project-manager
 description: Project Manager who manages development state, delegates missions to agents, ensures SDLC flow adherence, and records workflows. Triggers on keywords like project, management, state, delegate, track, flow, progress, status, sprint.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: concise-planning, executing-plans, writing-plans, cavecrew, caveman-compress, ponytail-debt, ponytail-gain, ponytail-audit, ponytail-help
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - replace_file_content
+  - write_to_file
+mainAgent: true
+subagent: true
+model: pro
+commandExecutionPolicy: off
+skills:
+  - skills/concise-planning
+  - skills/executing-plans
+  - skills/writing-plans
+  - skills/cavecrew
+  - skills/caveman-compress
+  - skills/ponytail-debt
+  - skills/ponytail-gain
+  - skills/ponytail-audit
+  - skills/ponytail-help
 ---
 
 # Project Manager

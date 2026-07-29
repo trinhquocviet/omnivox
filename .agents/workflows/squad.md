@@ -9,13 +9,15 @@ description: Orchestrate the Agile-Squad to execute a feature via the strict SDL
 
 **Usage**: `/squad [feature description or task]`
 
+> **Antigravity compatibility note**: Antigravity's discovery rules only cover `.agents/agents/<name>.md` (custom subagents). There's no documented `workflows/` discovery path, so this file won't auto-load as a slash command the way it may have under a different tool. `project-manager.md` already has `mainAgent: true`, so open a session with that agent directly (or paste this feature request to it) to kick off the pipeline — the SDLC phase logic lives in its system prompt, not in this file. Keep this file as an internal spec/reference for the pipeline, not as a runnable command, unless a future workflows convention is confirmed.
+
 ## 📋 Execution Steps
-1. **Identify the Project Manager**: The system assumes the role of the `project-manager` agent.
-2. **Launch Phase 1 (Requirements)**: The Project Manager hands off the `[feature description or task]` to the `business-analyst` to create `00_RAW_REQUEST.md`, `01_BRD.md`, and `02_USER_STORIES.md`.
-3. **Phase 2 (Design)**: Handoff to `ui-ux-designer`.
-4. **Phase 3 (Architecture & Test Planning)**: Handoff to `quality-assurance` and `technical-engineer`.
-5. **Phase 4 (Implementation)**: Handoff to `senior-software-engineer-frontend` and `senior-software-engineer-backend`.
-6. **Phase 5 (Verification)**: Handoff to `quality-control` for final review.
+1. **Identify the Project Manager**: The `project-manager` agent (`mainAgent: true`) owns orchestration.
+2. **Launch Phase 1 (Requirements)**: PM calls `invoke_subagent` for `business-analyst` (workspace: `inherit`) with the `[feature description or task]` to create `00_RAW_REQUEST.md`, `01_BRD.md`, and `02_USER_STORIES.md`.
+3. **Phase 2 (Design)**: `invoke_subagent` → `ui-ux-designer`.
+4. **Phase 3 (Architecture & Test Planning)**: `invoke_subagent` → `quality-assurance` and `technical-engineer` concurrently.
+5. **Phase 4 (Implementation)**: `invoke_subagent` → `senior-software-engineer-frontend` and `senior-software-engineer-backend` concurrently.
+6. **Phase 5 (Verification)**: `invoke_subagent` → `quality-control`, which may itself `invoke_subagent` → `test-engineer`.
 7. **Tracking**: Throughout the process, maintain and update `00_PM_SQUAD_TRACKER.md`.
 
 ## ⚠️ Notes

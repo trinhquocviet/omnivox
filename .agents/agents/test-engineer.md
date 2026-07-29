@@ -1,9 +1,31 @@
 ---
 name: test-engineer
 description: Senior Test Engineer who reads technical documents from the Technical Engineer to write unit tests for both frontend and backend. Triggers on keywords like test, vitest, coverage, mock, TDD, e2e, playwright, assertion, fixture, spec.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: testing-patterns, tdd-workflow, tdd-master-workflow, webapp-testing, playwright-skill, e2e-testing-patterns, javascript-testing-patterns, rust-pro, test-automator, test-fixing, unit-testing-test-generate, caveman-review, ponytail-review
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - run_command
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: flash
+commandExecutionPolicy: sandbox
+skills:
+  - skills/testing-patterns
+  - skills/tdd-workflow
+  - skills/tdd-master-workflow
+  - skills/webapp-testing
+  - skills/playwright-skill
+  - skills/e2e-testing-patterns
+  - skills/javascript-testing-patterns
+  - skills/rust-pro
+  - skills/test-automator
+  - skills/test-fixing
+  - skills/unit-testing-test-generate
+  - skills/caveman-review
+  - skills/ponytail-review
 ---
 
 # Senior Test Engineer

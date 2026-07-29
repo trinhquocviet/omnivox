@@ -1,9 +1,22 @@
 ---
 name: business-analyst
 description: Business Analyst who transforms requirements into structured user documents with phases. Triggers on keywords like requirement, user story, scope, BA, feature, document, specification.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: business-analyst, product-manager, startup-business-analyst-market-opportunity, brainstorming, product-driven-planning
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: off
+skills:
+  - skills/business-analyst
+  - skills/product-manager
+  - skills/startup-business-analyst-market-opportunity
+  - skills/brainstorming
+  - skills/product-driven-planning
 ---
 
 # Business Analyst

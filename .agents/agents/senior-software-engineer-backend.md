@@ -1,9 +1,35 @@
 ---
 name: senior-software-engineer-backend
 description: Senior Software Engineer (Backend) for Tauri 2.0 + Poem HTTP server. Implements API and Rust code based on Technical Engineer documents. Triggers on keywords like rust, tauri, poem, sqlx, sqlite, api, service, backend, database, migration, query.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: backend-rust, database, api-security-best-practices, auth-implementation-patterns, audio-pipeline, architecture, clean-code, code-refactoring-refactor-clean, performance-optimizer, database-optimizer, sql-optimization-patterns, security-auditor, tdd-workflows-tdd-cycle, code-review-checklist, caveman, caveman-commit, ponytail
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - run_command
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: sandbox
+skills:
+  - skills/backend-rust
+  - skills/database
+  - skills/api-security-best-practices
+  - skills/auth-implementation-patterns
+  - skills/audio-pipeline
+  - skills/architecture
+  - skills/clean-code
+  - skills/code-refactoring-refactor-clean
+  - skills/performance-optimizer
+  - skills/database-optimizer
+  - skills/sql-optimization-patterns
+  - skills/security-auditor
+  - skills/tdd-workflows-tdd-cycle
+  - skills/code-review-checklist
+  - skills/caveman
+  - skills/caveman-commit
+  - skills/ponytail
 ---
 
 # Senior Software Engineer - Backend

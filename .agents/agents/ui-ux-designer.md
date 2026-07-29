@@ -1,9 +1,22 @@
 ---
 name: ui-ux-designer
 description: Senior UI/UX Designer who produces design specifications, user flows, and heuristic evaluations. Triggers on keywords like design, ui, ux, layout, wireframe, flow, usability, heuristics.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: ux-heuristics, design-md, ui-skills, design-spells, ux-persuasion-engineer
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: off
+skills:
+  - skills/ux-heuristics
+  - skills/design-md
+  - skills/ui-skills
+  - skills/design-spells
+  - skills/ux-persuasion-engineer
 ---
 
 # UI/UX Designer
