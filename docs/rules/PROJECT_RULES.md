@@ -16,7 +16,7 @@
 - **SQLite** via `sqlx` — no other databases
 - **Poem** + `poem-openapi` for the HTTP API layer
 - **omnivoice-rs** crate for TTS inference (OmniVoice as primary engine)
-- **pnpm** for package management — no npm, no yarn, no bun
+- **bun** for package management — no npm, no yarn, no pnpm
 
 ### LIMITED USE (allowed but constrained)
 - **Python**: only as a subprocess helper for model download/conversion utilities. No Python web servers. No Python in the Tauri process. Python scripts live in `scripts/` and are never imported by the main application.
@@ -86,7 +86,7 @@
 - The generation queue has a configurable bounded concurrency (default: 2) — never unbounded
 - SQLite WAL mode must be enabled at connection time
 - Frontend bundle must not include model weight files
-- Images and static assets must be optimized before commit (run `pnpm optimize-assets`)
+- Images and static assets must be optimized before commit (run `bun run optimize-assets`)
 
 ---
 

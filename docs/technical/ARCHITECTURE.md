@@ -34,6 +34,21 @@ OmniVox is a **Tauri 2.0** desktop application. The Tauri shell manages the nati
 └─────────────────────────────────────────────────────────┘
 ```
 
+### Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Desktop Shell | Tauri v2 |
+| Rust Backend | Poem web framework + poem-openapi |
+| TTS/STT Engine | OmniVoice (Sidecar Python process via local HTTP) |
+| Frontend | React 19, TypeScript, Vike (SSG/SPA) |
+| CSS | Tailwind CSS v4 + daisyUI v5 |
+| Database | SQLite via `rusqlite` / `sqlx` |
+| Audio I/O | `cpal` (recording), `rodio` (playback) |
+| State Mgmt | Zustand + TanStack Query |
+| Build Tool | Vite (underlying Vike) |
+| Package Mgr | bun |
+
 ---
 
 ## 2. Frontend Architecture
@@ -123,7 +138,7 @@ src/pages/
 
 ## 3. Backend Architecture
 
-## High-Level Structure
+## High-Level Folder Structure
 
 ```text
 omnivox/
@@ -134,11 +149,18 @@ omnivox/
 │   ├── pages/             # Vike page components
 │   ├── stores/            # Zustand stores for state
 │   ├── hooks/             # Custom React hooks
+│   ├── config/            # API client config, utilities
+│   ├── types/             # Shared TypeScript types
+│   ├── styles/            # Global CSS (Tailwind + daisyUI)
 │   └── utils/             # Utility functions
-├── src-tauri/
+├── docs/                  # Project documentation (features, technical, rules)
+├── .agents/               # Multi-Agent System Configuration
+├── stitch/                # UI prototypes and designs
+├── tasks/                 # Completed and ongoing tasks
+├── src-tauri/             # Tauri + Rust backend
 │   ├── migrations/        # SQLite migration files
 │   ├── OmniVoice/         # Python backend for OmniVoice
-│   └── src/               # Rust Backend Core
+│   └── src/               # Rust Backend Core (app_lib)
 │       ├── main.rs                # Tauri setup, Poem server spawn, app lifecycle
 │       ├── commands/              # Tauri IPC endpoints
 │       │   ├── mod.rs
@@ -246,15 +268,15 @@ GET    /api/v1/status/events         # SSE stream for all status changes
 
 ### OmniVoice Submodule & FastAPI Sidecar
 
-Instead of directly compiling the ML models into the main Tauri app, OmniVox bundles the `OmniVoice` Python project as a git submodule. During the build process, the python backend is packaged (e.g., into `omnivoice-server.tar.gz`). At runtime, the Tauri backend extracts this package to the AppData directory and spawns the FastAPI server as a Tauri **sidecar**. 
+Instead of directly compiling the ML models into the main Tauri app, OmniVox bundles the `OmniVoice` Python project as a git submodule. At runtime, the Tauri backend spawns the FastAPI server dynamically by running `uv run server.py` directly from the `src-tauri/OmniVoice` directory, which acts as a Tauri **sidecar**.
 The Rust backend then communicates with this Python server via HTTP, which handles the actual TTS inference. This provides better isolation and prevents the main UI process from crashing if an inference thread panics or OOMs.
 
-To ensure reproducible builds and version consistency, OmniVox uses a setup script (`scripts/setup_omnivoice.ts`) executed during the `postinstall` hook of `pnpm install`. This script automatically manages the `OmniVoice` git submodule, fetching and checking out the specific version defined in `package.json` under `config.omnivoiceVersion`.
+To ensure reproducible builds and version consistency, OmniVox uses a setup script (`scripts/setup_omnivoice.ts`) executed during the `postinstall` hook of `bun install`. This script automatically manages the `OmniVoice` git repo, fetching and checking out the specific version defined in `package.json` under `config.omnivoiceVersion`.
 
 ```rust
 // src-tauri/build.rs
-// Packages the OmniVoice python backend (e.g., omnivoice-server.tar.gz)
-// and ensures it's available in the resources directory for Tauri to bundle.
+// Configures build triggers so that changes to OmniVoice/server.py or migrations
+// will automatically rebuild the Tauri app context when necessary.
 ```
 
 ### Voice Generation Pipeline

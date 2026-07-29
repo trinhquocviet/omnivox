@@ -55,115 +55,11 @@ OmniVox is a desktop application purpose-built to provide a first-class experien
 
 ---
 
-## Tech Stack
+## Technical Architecture
 
-| Layer | Technology |
-|---|---|
-| Desktop Shell | Tauri v2 |
-| Rust Backend | Poem web framework + poem-openapi |
-| TTS/STT Engine | OmniVoice (Sidecar Binary via local HTTP) |
-| Frontend | React 19, TypeScript, Vike (SSG/SPA) |
-| CSS | Tailwind CSS v4 + daisyUI v5 |
-| Database | SQLite via `rusqlite` / `sqlx` |
-| Audio I/O | `cpal` (recording), `rodio` (playback) |
-| State Mgmt | Zustand + TanStack Query |
-| Build Tool | Vite (underlying Vike) |
-| Package Mgr | pnpm |
-
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────┐
-│                  Tauri 2.0 Shell                │
-│  ┌───────────────────┐  ┌──────────────────────┐│
-│  │   React Frontend  │  │    Rust Backend      ││
-│  │  (Vike + TS)      │  │  (Poem HTTP Server)  ││
-│  │                   │  │                      ││
-│  │  ┌─────────────┐  │  │  ┌────────────────┐  ││
-│  │  │   Pages /   │  │  │  │  API Handlers  │  ││
-│  │  │  Components │◄─┼──┼──│  (poem-openapi)│  ││
-│  │  └─────────────┘  │  │  └───────┬────────┘  ││
-│  │  ┌─────────────┐  │  │          │           ││
-│  │  │  Zustand +  │  │  │  ┌───────▼────────┐  ││
-│  │  │ TanStack Q  │  │  │  │  Service Layer │  ││
-│  │  └─────────────┘  │  │  │  (voice, model,│  ││
-│  │                   │  │  │   story, etc.) │  ││
-│  └───────────────────┘  │  └───────┬────────┘  ││
-│                         │          │           ││
-│                         │  ┌───────▼────────┐  ││
-│                         │  │   OmniVoice    │  ││
-│                         │  │ Sidecar Binary │  ││
-│                         │  │ (Local HTTP)   │  ││
-│                         │  └───────┬────────┘  ││
-│                         │          │           ││
-│                         │  ┌───────▼────────┐  ││
-│                         │  │  SQLite (sqlx) │  ││
-│                         │  │  + File System │  ││
-│                         │  └────────────────┘  ││
-│                         └──────────────────────┘│
-└─────────────────────────────────────────────────┘
-```
-
-**Communication:** The React frontend calls the Rust Poem HTTP server over a local loopback port (managed by Tauri as a sidecar/embedded server). Tauri commands are used for OS-level operations (file dialogs, audio recording, notifications).
-
----
-
-## Folder Structure
-
-```
-omnivox/
-├── src-tauri/                    # Tauri + Rust backend
-│   ├── Cargo.toml
-│   ├── tauri.conf.json
-│   ├── build.rs
-│   ├── migrations/               # SQLite migration files
-│   ├── OmniVoice/                # Python backend for OmniVoice integration
-│   └── src/
-│       ├── main.rs               # Tauri app entry + Poem server startup
-│       ├── commands/             # Tauri IPC commands (file I/O, audio, OS)
-│       ├── api/                  # Poem HTTP API handlers
-│       ├── services/             # Business logic
-│       ├── db/                   # SQLite layer
-│       └── audio/                # Audio utilities
-│
-├── src/                          # React/TypeScript frontend
-│   ├── pages/                    # Vike page components (+config.ts, +Layout.tsx)
-│   ├── components/               # Shared UI components
-│   ├── hooks/                    # Custom React hooks
-│   ├── stores/                   # Zustand global store
-│   ├── config/                   # API client config, utilities
-│   ├── data/                     # Static data (e.g., languages)
-│   ├── types/                    # Shared TypeScript types
-│   ├── utils/                    # Utility functions
-│   └── styles/                   # Global CSS (Tailwind + daisyUI)
-│
-├── docs/                         # Project documentation
-│   ├── features/                 # Feature specifications
-│   ├── technical/                # Architecture & technical docs
-│   ├── coding/                   # Coding standards & patterns
-│   └── rules/                    # Project rules & constraints
-│
-├── .agents/                      # Multi-Agent System Configuration
-│   ├── skills/                   # 178 AI agent skill modules
-│   ├── agents/                   # 9 Specialist agent definitions
-│   ├── workflows/                # 16 Automated slash-command workflows
-│   ├── rules/                    # 14 Behavior & quality rules
-│   └── .shared/                  # 17 Shared knowledge modules
-│
-├── shared/                       # Shared data between frontend and backend
-├── scripts/                      # Setup and utility scripts
-├── stitch/                       # UI prototypes and designs
-├── tasks/                        # Completed and ongoing tasks
-│
-├── package.json
-├── pnpm-workspace.yaml
-├── pnpm-lock.yaml
-├── vite.config.ts
-├── tsconfig.json
-└── Makefile                      # Dev/build/release shortcuts
-```
+OmniVox uses a modern tech stack (React, Rust, Tauri) and a sidecar pattern to execute OmniVoice.
+For detailed information on the Tech Stack, Architecture diagram, and Folder Structure, please see:
+ [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md)
 
 ---
 
@@ -171,7 +67,7 @@ omnivox/
 
 ### System Requirements (Development)
 - **Rust** 1.85+ (stable) with `cargo`
-- **Node.js** 20+ and **pnpm** 9+
+- **Node.js** 20+ and **bun**
 - **Python** 3.10+ and **uv** (Astral's Python package manager for OmniVoice sidecar)
 - **Tauri CLI v2**: `cargo install tauri-cli --version "^2"`
 - **System deps** (Linux): `libwebkit2gtk-4.1-dev`, `libssl-dev`, `libsoup-3.0-dev`, `build-essential`
@@ -194,7 +90,7 @@ git clone https://github.com/trinhquocviet/omnivox.git
 cd omnivox
 
 # 2. Install frontend dependencies (this also automatically checks out the OmniVoice submodule)
-pnpm install
+bun install
 
 # 3. Fetch Rust dependencies (this also compiles Candle — takes a few minutes first time)
 cargo fetch
@@ -209,10 +105,10 @@ cp .env.example .env
 
 ```bash
 # Start Tauri dev mode (launches Vite + Tauri simultaneously)
-pnpm tauri dev
+bun run tauri dev
 
-# Frontend only (browser preview without Tauri shell)
-pnpm dev
+# Web only
+bun run dev
 
 # Rust backend only (useful for API testing)
 cargo run --bin omnivox-server
@@ -224,13 +120,13 @@ cargo run --bin omnivox-server
 
 ```bash
 # Production build (outputs to src-tauri/target/release/bundle/)
-pnpm tauri build
+bun run tauri build
 
 # Debug build (faster, includes devtools)
-pnpm tauri build --debug
+bun run tauri build --debug
 
-# Frontend bundle only
-pnpm build
+# Web only
+bun run build
 ```
 
 ---
@@ -262,83 +158,19 @@ See [docs/technical/TESTING.md](docs/technical/TESTING.md) for details on the te
 
 ```bash
 # Run unit tests
-pnpm test
+bun run test
 
-# Run tests with coverage (V8)
-pnpm test:coverage
+# With coverage
+bun run test:coverage
 ```
 
 ---
 
 ## AI Agent System
 
-OmniVox is powered by an **Multi-Agent System** system — a modular AI orchestration layer with **178 skill modules**, **17 workflows**, **14 rules**, and **9 specialist agents** forming a strict Software Development Life Cycle (SDLC).
-
-### Token & Complexity Optimization
-
-To ensure agent operations remain fast, affordable, and maintainable during long runs, OmniVox utilizes two specialized AI skill suites:
-
-- **Context Optimization (Caveman Suite)**: Runs automatically to prevent context window exhaustion by compressing logs, tracking documents, commits, and review comments into ultra-terse language.
-- **Opt-In Complexity Optimization (Ponytail Suite)**: Forces agents to build the simplest, most minimal, and "lazy" solutions (YAGNI, stdlib over dependencies, smallest diffs). Ponytail mode is **OFF** by default. To activate it, you MUST include one of these trigger phrases in your request:
-  - `"apply ponytail"`
-  - `"do not over engineer"`
-  - `"Implement features by the fastest way"`
-  - `"I want to implement this by the lazy way"`
-  - `"fast solution for this"`
-  - `"simplest solution"` or `"minimal solution"`
-  - `"do less"` or `"shortest path"`
-  - `"yagni"`
-
-### OmniVox Core Skills
-
-Project-specific skills tailored to the OmniVox tech stack:
-
-| Skill | Purpose |
-|---|---|
-| `audio-pipeline` | Audio processing pipeline for voice cloning & synthesis |
-| `backend-rust` | Rust backend with Tauri 2.0, Poem, SQLite |
-| `frontend-react` | React 19 + TypeScript + Vike frontend |
-
-### Skill Categories (178 Total)
-
-| Category | Count | Examples |
-|---|---|---|
-| 🎤 OmniVox Core | 3 | `audio-pipeline`, `backend-rust`, `frontend-react` |
-| 🔒 Security & Pentesting | 42 | `vulnerability-scanner`, `red-team-tactics`, `penetration-tester-master` |
-| ☁️ DevOps & Cloud | 35 | `docker-expert`, `kubernetes-architect`, `github-actions-templates` |
-| 🧪 Testing & TDD | 22 | `tdd-workflow`, `testing-patterns`, `webapp-testing` |
-| 📋 Planning & Strategy | 11 | `brainstorming`, `plan-writing`, `product-driven-planning` |
-| 📝 Code Review & Quality | 10 | `code-review-checklist`, `code-reviewer`, `codex-review` |
-| 🔀 Git & Collaboration | 10 | `git-collaboration-master`, `github-mcp`, `puppeteer-mcp` |
-| 🏗️ Architecture & Design | 9 | `architecture`, `c4-component`, `software-architecture` |
-| 🐛 Debugging | 9 | `debugger`, `systematic-debugging`, `debugging-toolkit-smart-debug` |
-| 🐚 Shell & CLI | 7 | `bash-linux`, `bash-pro`, `powershell-windows` |
-| 🗄️ Database | 5 | `database`, `data-engineering-data-pipeline` |
-| 🎨 Frontend & UI | 4 | `daisyui`, `native-feel-cross-platform-desktop` |
-| 📄 Other | 11 | `doc-coauthoring`, `research-engineer`, `auth-implementation-patterns` |
-
-### Workflows (17)
-
-| Command | Description |
-|---|---|
-| `/plan` | Development planning & roadmap |
-| `/test` | Write & run automated tests (TDD) |
-| `/security` | Vulnerability scan & system hardening |
-| `/deploy` | Deploy to Server/Vercel |
-| `/audit` | Comprehensive pre-delivery audit |
-| `/status` | View project status report |
-| `/api` | API Design & Documentation (OpenAPI 3.1) |
-| `/document` | Auto-generate technical documentation |
-| `/performance` | Performance & speed optimization |
-| `/compliance` | Legal compliance check (GDPR, HIPAA) |
-| `/monitor` | System monitoring & pipeline setup |
-| `/onboard` | Onboard new team members |
-| `/release-version` | Version update & Changelog |
-| `/log-error` | Log errors to tracking system |
-| `/update-docs` | Sync documentation with code |
-| `/graphify` | Turn folder into navigable knowledge graph |
-
-For full architecture details, see [.agents/ARCHITECTURE.md](.agents/ARCHITECTURE.md).
+OmniVox is powered by a Unified, Scale-Adaptive Multi-Agent System orchestration layer containing specialist agents, skill modules, and standard workflows.
+For comprehensive details on the agent system architecture, optimization suites, and available skills, please see:
+ [.agents/ARCHITECTURE.md](.agents/ARCHITECTURE.md)
 
 ## Contributing
 

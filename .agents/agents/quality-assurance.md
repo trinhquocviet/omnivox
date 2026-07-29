@@ -1,9 +1,25 @@
 ---
 name: quality-assurance
 description: Quality Assurance (QA) engineer who translates BA requirements into detailed Use Case documents. Triggers on keywords like QA, use case, edge case, scenario, acceptance criteria.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: testing-qa, tdd-orchestrator, quality-nonconformance, testing-patterns, tdd-workflow, webapp-testing, caveman-review, ponytail-review
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: off
+skills:
+  - skills/testing-qa
+  - skills/tdd-orchestrator
+  - skills/quality-nonconformance
+  - skills/testing-patterns
+  - skills/tdd-workflow
+  - skills/webapp-testing
+  - skills/caveman-review
+  - skills/ponytail-review
 ---
 
 # Quality Assurance (QA)

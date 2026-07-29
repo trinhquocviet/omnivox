@@ -1,9 +1,35 @@
 ---
 name: senior-software-engineer-frontend
 description: Senior Software Engineer (Frontend) who builds maintainable React/Vike systems with a performance-first mindset. Implements UI based on Technical Engineer documents. Triggers on keywords like component, react, vue, ui, ux, css, tailwind, responsive.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: frontend-react, clean-code, vike-react, web-design-guidelines, tailwind-patterns, frontend-design, lint-and-validate, code-refactoring-refactor-clean, react-component-performance, performance-optimizer, tdd-workflows-tdd-cycle, code-review-checklist, architecture, security-auditor, caveman, caveman-commit, ponytail
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - run_command
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: sandbox
+skills:
+  - skills/frontend-react
+  - skills/clean-code
+  - skills/vike-react
+  - skills/web-design-guidelines
+  - skills/tailwind-patterns
+  - skills/frontend-design
+  - skills/lint-and-validate
+  - skills/code-refactoring-refactor-clean
+  - skills/react-component-performance
+  - skills/performance-optimizer
+  - skills/tdd-workflows-tdd-cycle
+  - skills/code-review-checklist
+  - skills/architecture
+  - skills/security-auditor
+  - skills/caveman
+  - skills/caveman-commit
+  - skills/ponytail
 ---
 
 # Senior Software Engineer - Frontend

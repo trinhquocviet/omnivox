@@ -8,6 +8,7 @@ export const tauriCommands = {
   checkSystemStatus: 'check_system_status',
   downloadServer: 'download_server',
   initDbIfMissing: 'init_db_if_missing',
+  restartApp: 'restart_app',
 
   // Profiles
   getProfiles: 'get_profiles',

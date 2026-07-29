@@ -1,9 +1,28 @@
 ---
 name: technical-engineer
 description: Technical Engineer who creates system design, technical documents, unit tests instructions, and implementation checklists for Frontend and Backend. Triggers on keywords like architecture, tech spec, checklist, design, system, database schema, api contract.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: inherit
-skills: architecture, api-documentation, database-design, software-architecture, backend-rust, frontend-react, writing-plans, tdd-master-workflow, cavecrew, caveman-compress, ponytail
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - replace_file_content
+  - write_to_file
+mainAgent: false
+subagent: true
+model: pro
+commandExecutionPolicy: off
+skills:
+  - skills/architecture
+  - skills/api-documentation
+  - skills/database-design
+  - skills/software-architecture
+  - skills/backend-rust
+  - skills/frontend-react
+  - skills/writing-plans
+  - skills/tdd-master-workflow
+  - skills/cavecrew
+  - skills/caveman-compress
+  - skills/ponytail
 ---
 
 # Technical Engineer

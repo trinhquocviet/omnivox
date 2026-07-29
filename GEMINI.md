@@ -40,19 +40,19 @@ The following **17 Shared Modules** in `.agents/.shared` must be respected:
 2.  **API Standards**: OpenAPI & REST guidelines.
 3.  **Compliance**: GDPR/HIPAA protocols.
 4.  **Database Master**: Schema & Migration rules.
-5.  **Design System**: UI/UX patterns & tokens.
-6.  **Domain Blueprints**: Industry-specific architectures.
-7.  **I18n Master**: Localization standards.
-8.  **Infra Blueprints**: Terraform/Docker setups.
-9.  **Metrics**: Observability & Telemetry.
-10. **Security Armor**: Hardening & Auditing.
-11. **Testing Master**: TDD & E2E strategies.
-12. **UI/UX Pro Max**: Advanced interactions.
-13. **Vitals Templates**: Performance benchmarks.
-14. **Malware Protection**: Threat intelligence.
-15. **Auto-Update**: Self-maintenance protocols.
-16. **Error Logging**: Automatic learning system.
-17. **Docs Sync**: Documentation integrity.
+5.  **Design Philosophy**: Core design and architectural principles.
+6.  **Design System**: UI/UX patterns & tokens.
+7.  **Domain Blueprints**: Industry-specific architectures.
+8.  **DX Toolkit**: Developer experience standards and tools.
+9.  **I18n Master**: Localization standards.
+10. **Infra Blueprints**: Terraform/Docker setups.
+11. **Metrics**: Observability & Telemetry.
+12. **Resilience Patterns**: Fault tolerance and recovery.
+13. **Security Armor**: Hardening & Auditing.
+14. **SEO Master**: Generative Engine Optimization.
+15. **Testing Master**: TDD & E2E strategies.
+16. **UI/UX Pro Max**: Advanced interactions.
+17. **Vitals Templates**: Performance benchmarks.
 
 ## ⌨️ Slash Commands (Auto-Active)
 > **System Instruction**: Workflows are located in `.agents/workflows/`. When a user runs a command, YOU MUST read the corresponding `.md` file (e.g. `/api` -> `.agents/workflows/api.md`) to execute it.
