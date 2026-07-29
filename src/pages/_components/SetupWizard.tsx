@@ -51,7 +51,7 @@ export function useSetupWizard() {
       setStep(SETUP_STEPS.SUCCESS);
       setTimeout(async () => {
         // App needs to restart to re-run setup_app properly
-        await invoke('restart_app');
+        await invoke(tauriCommands.restartApp);
       }, 1500);
 
     } catch (err: any) {
