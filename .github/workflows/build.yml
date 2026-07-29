@@ -127,7 +127,7 @@ jobs:
             --name omnivoice-server \
             --add-data "omnivoice/omnivoice/models:omnivoice/models" \
             server.py
-          tar -czf dist/omnivoice-server.tar.gz -C dist omnivoice-server
+          tar -czf dist/omnivoice-server-macos.tar.gz -C dist omnivoice-server
 
       # ── Build Tauri App (Release) ──
       - name: Build Tauri app (Release)
@@ -167,7 +167,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3.0.2
         with:
-          files: src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
+          files: src-tauri/OmniVoice/dist/omnivoice-server-macos.tar.gz
 
       # ── Upload as artifact (for non-tag builds) ──
       - name: Upload build artifact
@@ -178,7 +178,7 @@ jobs:
           path: |
             src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
             src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app
-            src-tauri/OmniVoice/dist/omnivoice-server.tar.gz
+            src-tauri/OmniVoice/dist/omnivoice-server-macos.tar.gz
           retention-days: 7
 
   # ──────────────────────────────────────────────
@@ -233,7 +233,7 @@ jobs:
         run: |
           uv sync
           uv run pyinstaller -y --onedir --name omnivoice-server --add-data "omnivoice/omnivoice/models;omnivoice/models" server.py
-          Compress-Archive -Path dist\omnivoice-server -DestinationPath dist\omnivoice-server.zip
+          tar -czf dist\omnivoice-server-windows.tar.gz -C dist omnivoice-server
 
       # ── Build Tauri App (Release) ──
       - name: Build Tauri app (Release)
@@ -264,7 +264,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3.0.2
         with:
-          files: src-tauri/OmniVoice/dist/omnivoice-server.zip
+          files: src-tauri/OmniVoice/dist/omnivoice-server-windows.tar.gz
 
       # ── Upload as artifact (for non-tag builds) ──
       - name: Upload build artifact
@@ -275,5 +275,5 @@ jobs:
           path: |
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
-            src-tauri/OmniVoice/dist/omnivoice-server.zip
+            src-tauri/OmniVoice/dist/omnivoice-server-windows.tar.gz
           retention-days: 7

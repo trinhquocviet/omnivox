@@ -46,9 +46,9 @@ pub async fn check_system_status(app_handle: AppHandle) -> Result<SystemStatus, 
 pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>) -> Result<(), String> {
     let version = app_handle.package_info().version.to_string();
     #[cfg(target_os = "windows")]
-    let filename = "omnivoice-server.zip";
-    #[cfg(not(target_os = "windows"))]
-    let filename = "omnivoice-server.tar.gz";
+    let filename = "omnivoice-server-windows.tar.gz";
+    #[cfg(target_os = "macos")]
+    let filename = "omnivoice-server-macos.tar.gz";
 
     let url = format!(
         "https://github.com/trinhquocviet/omnivox/releases/download/v{}/{}",
@@ -120,20 +120,10 @@ pub async fn download_server(app_handle: AppHandle, _state: State<'_, AppState>)
     let sidecar_dir_clone = sidecar_dir.clone();
     
     tokio::task::spawn_blocking(move || -> Result<(), String> {
-        #[cfg(not(target_os = "windows"))]
-        {
-            let tar_gz = std::fs::File::open(&archive_path_clone).map_err(|e| e.to_string())?;
-            let tar = flate2::read::GzDecoder::new(tar_gz);
-            let mut archive = tar::Archive::new(tar);
-            archive.unpack(&sidecar_dir_clone).map_err(|e| e.to_string())?;
-        }
-
-        #[cfg(target_os = "windows")]
-        {
-            let zip_file = std::fs::File::open(&archive_path_clone).map_err(|e| e.to_string())?;
-            let mut archive = zip::ZipArchive::new(zip_file).map_err(|e| e.to_string())?;
-            archive.extract(&sidecar_dir_clone).map_err(|e| e.to_string())?;
-        }
+        let tar_gz = std::fs::File::open(&archive_path_clone).map_err(|e| e.to_string())?;
+        let tar = flate2::read::GzDecoder::new(tar_gz);
+        let mut archive = tar::Archive::new(tar);
+        archive.unpack(&sidecar_dir_clone).map_err(|e| e.to_string())?;
         Ok(())
     }).await.map_err(|e| e.to_string())??;
 
